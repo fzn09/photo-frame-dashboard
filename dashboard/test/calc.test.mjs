@@ -1,6 +1,6 @@
 // Run: node test/calc.test.mjs   (from dashboard/). Throws on the first failed assertion.
 import assert from 'node:assert/strict';
-import { CALC0, press, fmt, convert, fridgeItem, fridgeRows, shelf, restockRows } from '../calc.js';
+import { CALC0, press, fmt, convert, fridgeItem, fridgeRows, shelf, restockRows, sortRows } from '../calc.js';
 
 const run = keys => keys.split(' ').reduce(press, CALC0).display;
 
@@ -62,6 +62,11 @@ const marked = [
 ];
 assert.deepEqual(fridgeRows(marked, nov6).map(r => [r.ids.join(''), r.total]), [['ac', 1.5]], 'used lines left out, a missing price counts as 0');
 assert.deepEqual(fridgeRows(marked, nov6, true).map(r => r.ids.join('')), ['b'], 'or only the used ones');
+const lab = m => sortRows(lots, m).map(r => r.label + r.state);
+assert.deepEqual(lab('expiry'), ['Broccolisoon', 'Karottenpast', 'Karotten', 'Mango']);
+assert.deepEqual(lab('newest'), ['Broccolisoon', 'Karotten', 'Mango', 'Karottenpast'],'newest bought first, ties keep expiry order');
+assert.deepEqual(lab('oldest'), ['Karottenpast', 'Karotten', 'Broccolisoon', 'Mango'], 'oldest pack first');
+assert.deepEqual(lab('az'), ['Broccolisoon', 'Karottenpast', 'Karotten', 'Mango']);
 console.log('calc ok');
 
 // restock: used lately and not re-bought, then past the estimate; used first

@@ -1,12 +1,12 @@
 // Fridge: what the REWE receipts say we bought, by section. Tap marks a purchase used up (Undo, or put it
 // back from the Used list). Use-by dates are estimates from the purchase date (calc.js): receipts have none,
 // so the tags say "~" and "Past est."
-import { fridgeRows, SECTIONS } from '../../calc.js';
+import { fridgeRows, sortRows, SORTS, SECTIONS } from '../../calc.js';
 
 (function () {
   'use strict';
   var D = window.DATA;
-  var V = { el: null, showUsed: false, cat: 'all' }; // cat: 'soon', 'past', 'all' or a section name
+  var V = { el: null, showUsed: false, cat: 'all', sort: 0 }; // cat: 'soon', 'past', 'all' or a section name; sort: index into SORTS (resets on reload)
   var EUR = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
   var OVERDUE = 18 * 36e5; // the longest gap between job runs is about 15 h
 
@@ -72,9 +72,11 @@ import { fridgeRows, SECTIONS } from '../../calc.js';
   }
 
   function paint() {
-    var now = App.now(), all = fridgeRows(D.fridge, now), used = fridgeRows(D.fridge, now, true), soon = byState(all, 'soon');
+    var now = App.now(), mode = SORTS[V.sort][0];
+    var all = sortRows(fridgeRows(D.fridge, now), mode), used = sortRows(fridgeRows(D.fridge, now, true), mode), soon = byState(all, 'soon');
+    V.el.querySelector('.f-sort').textContent = 'Sort: ' + SORTS[V.sort][1];
     var total = all.reduce(function (sum, r) { return sum + r.total; }, 0);
-    var list = V.el.querySelector('.f-list'), rail = V.el.querySelector('.f-rail'), btn = V.el.querySelector('.f-used'), st = list.scrollTop;
+    var list = V.el.querySelector('.f-list'), rail = V.el.querySelector('.f-rail'), btn = V.el.querySelector('[data-used]'), st = list.scrollTop;
     if (!used.length) V.showUsed = false;
     V.el.querySelector('.s-count').innerHTML = '<span class="num">' + all.length + '</span> ' + (all.length === 1 ? 'item' : 'items') +
       (soon.length ? ' · <span class="num is-due">' + soon.length + '</span> to use soon' : '') + (total ? ' · worth ' + EUR.format(total) : '');
@@ -104,7 +106,7 @@ import { fridgeRows, SECTIONS } from '../../calc.js';
     // Opens on what needs eating: Use soon when there is any, otherwise everything
     V.cat = byState(fridgeRows(D.fridge, App.now()), 'soon').length ? 'soon' : 'all';
     V.el.innerHTML = '<div class="fridge">' +
-      '<header class="s-head"><h1 class="serif">Fridge</h1><div class="s-count"></div><div class="f-checked"></div><span class="f-tag f-over" hidden>Overdue</span><button class="f-used" data-used hidden></button></header>' +
+      '<header class="s-head"><h1 class="serif">Fridge</h1><div class="s-count"></div><div class="f-checked"></div><span class="f-tag f-over" hidden>Overdue</span><button class="f-used f-sort" data-sort></button><button class="f-used" data-used hidden></button></header>' +
       '<nav class="f-rail cats glass" aria-label="Sections"></nav><div class="f-list panel glass glass--dense"></div></div>';
     V.el.querySelector('.f-rail').addEventListener('scroll', railEnd);
     paint();
@@ -136,6 +138,7 @@ import { fridgeRows, SECTIONS } from '../../calc.js';
           var t = e.target.closest('[data-rm]');
           if (t) tap(t.dataset.rm.split(' '), t.dataset.label);
           else if (e.target.closest('[data-used]')) { V.showUsed = !V.showUsed; paint(); }
+          else if (e.target.closest('[data-sort]')) { V.sort = (V.sort + 1) % SORTS.length; paint(); }
           else if ((t = e.target.closest('[data-cat]'))) { V.cat = t.dataset.cat; paint(); V.el.querySelector('.f-list').scrollTop = 0; }
         });
       }

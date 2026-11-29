@@ -137,7 +137,18 @@ export function fridgeRows(items, today, used = false) {
     if (f.left !== null) r.left = Math.min(r.left, f.left);
   }
   const rank = r => r.state === 'soon' ? r.left : r.state === 'past' ? 100 - r.left : r.left === null ? 9999 : 1000 + r.left;
-  return Object.values(rows).sort((a, b) => rank(a) - rank(b));
+  return Object.values(rows).sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label, 'de'));
+}
+
+// Re-sort fridgeRows output for the view's sort button. Stable, so ties keep the expiry order.
+export const SORTS = [['expiry', 'Expiry'], ['newest', 'Newest'], ['oldest', 'Oldest'], ['az', 'A–Z']];
+export function sortRows(rows, mode) {
+  const by = {
+    newest: (a, b) => a.newest - b.newest,
+    oldest: (a, b) => b.age - a.age,
+    az: (a, b) => a.label.localeCompare(b.label, 'de')
+  }[mode];
+  return by ? rows.slice().sort(by) : rows;
 }
 
 // Shopping's restock cards: used up lately (by purchase date: KV keeps no used-at time) and not bought again,
