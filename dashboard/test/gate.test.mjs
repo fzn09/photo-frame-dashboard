@@ -31,6 +31,17 @@ assert.equal(set.status, 302);
 assert.equal(set.headers.get('Location'), '/');
 assert.match(set.headers.get('Set-Cookie'), /^hq=test-token; .*HttpOnly/);
 
+// The installed iPhone app has its own cookie jar and no address bar: a gated page offers a key form, and the key
+// link returns to the page it was opened on, but only to pages on a fixed list (no open redirect).
+const form = await get('/phone.html');
+assert.equal(form.status, 401);
+assert.match(await form.text(), /<form method="get" action="\/phone.html">/, 'gated page offers the key form');
+assert.doesNotMatch(await (await get('/?key=wrong')).text(), /test-token/, 'the form never echoes the key');
+assert.equal(await (await get('/api/config')).text(), 'Open this dashboard with its key link.', 'API stays plain text');
+assert.equal((await get('/phone.html?key=' + TOKEN)).headers.get('Location'), '/phone.html', 'back to the phone page');
+assert.equal((await get('//evil.example?key=' + TOKEN)).headers.get('Location'), '/', 'no open redirect');
+assert.equal((await get('/phone.webmanifest')).status, 200, 'phone manifest is public');
+
 const ok = 'theme=dark; hq=' + TOKEN;
 assert.equal(await (await get('/', ok)).text(), 'page', 'assets served with the cookie');
 const cfg = await get('/api/config', ok);

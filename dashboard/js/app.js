@@ -3,6 +3,8 @@
   'use strict';
   var D = window.DATA;
   var App = window.App = { state: D, views: {}, current: null, mode: 'day', calMode: 'normal' };
+  // phone.html (the iPhone PWA) sets html.phone: no stage scaling and no idle overlays there (js/phone.js, css/phone.css)
+  App.phone = document.documentElement.classList.contains('phone');
   var $ = App.$ = function (s, r) { return (r || document).querySelector(s); };
   App.$$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -299,7 +301,7 @@
 
   // Stage-local coordinates for an element's center (stage may be scaled on desktop)
   App.centerOf = function (el) {
-    var stage = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = stage.height / 800;
+    var stage = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = App.phone ? 1 : stage.height / 800;
     return { x: (r.left + r.width / 2 - stage.left) / k, y: (r.top + r.height / 2 - stage.top) / k };
   };
 
@@ -361,6 +363,7 @@
   var idleSec = 0;
   function onIdleTick() {
     idleSec++;
+    if (App.phone) return; // a phone locks itself; Ambient and Night are for the wall
     var blocked = $('#takeover').classList.contains('is-open');
     if (App.mode !== 'day' || blocked) return;
     if (idleSec === App.idle.home && App.current !== 'home') { App.closeSheet(); App.go('home'); }
@@ -383,6 +386,7 @@
   // aspect instead of pillarboxing; narrower screens letterbox as before.
   var STAGE_H = 800, STAGE_MIN_W = 1280;
   function fit() {
+    if (App.phone) return; // the phone lays out at its own width (css/phone.css)
     var stage = $('#stage');
     var w = Math.max(STAGE_MIN_W, Math.round(STAGE_H * window.innerWidth / window.innerHeight));
     stage.style.setProperty('--stage-w', w + 'px');

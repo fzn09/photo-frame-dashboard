@@ -445,6 +445,27 @@ just got hidden, it returns to Today. The last list is cached on the frame, so a
 Today drops the cards of hidden views and reflows. With Photos hidden, the screensaver shows only the clock and
 weather.
 
+## Part 5: Add it to an iPhone
+
+`phone.html` is the same dashboard laid out for a phone: Today scrolls as one column, and each card opens its view
+over it. It uses the same Worker, feeds and `VIEWS` list as the frame. Do this on each iPhone.
+
+### Step 10. Install the app
+
+1. On the iPhone, open **Safari** (another browser can't add a web app to the Home Screen) and go to
+   `https://<your-worker>/phone.html`.
+2. Tap **Share**, then **Add to Home Screen**, then **Add**.
+3. Open **Home HQ** from the Home Screen. It asks for the key once: type your `DASH_TOKEN` and tap **Open**.
+   The app keeps its own cookie, separate from Safari's, so a key you entered in Safari doesn't carry over.
+
+The cookie lasts a year. If the app shows the key form again, type the key again.
+
+To try it before you deploy: run `npm run dev` on the PC, then open `http://<pc-ip>:5173/phone.html` in Safari on the
+iPhone (same Wi-Fi). That shows sample data only, and Add to Home Screen needs the deployed HTTPS address.
+
+Limits on the phone: kitchen timers run on that phone only and can't ring while it is locked. Ambient and Night are
+frame modes and never start on the phone.
+
 ---
 
 ## Reference

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Home HQ phone icon: a frosted 3D glass house on the Walnut Evening ground, copper "Next up" bar inside.
+       Full-bleed square, no transparency: iOS rounds the corners itself. Rendered by tools/render-phone-icon.mjs. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A3426"/>
+      <stop offset=".55" stop-color="#2A1C14"/>
+      <stop offset="1" stop-color="#160E09"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="640" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF8A57" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#C2410C" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#C2410C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sheen" cx="170" cy="120" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE9D6" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FFE9D6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".46"/>
+      <stop offset=".5" stop-color="#FFF4EA" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FFE3CC" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="glassBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFD2B0" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E0652A"/>
+      <stop offset=".55" stop-color="#C2410C"/>
+      <stop offset="1" stop-color="#9E3409"/>
+    </linearGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="34" stdDeviation="34" flood-color="#000000" flood-opacity=".5"/>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5A1A00" flood-opacity=".45"/>
+    </filter>
+    <path id="house" d="M512 214 L812 452 Q828 465 828 486 L828 770 Q828 818 780 818 L244 818 Q196 818 196 770 L196 486 Q196 465 212 452 Z"/>
+    <clipPath id="houseClip"><use href="#house"/></clipPath>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#ground)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+
+  <g transform="translate(-22 22)">
+  <!-- a second pane behind, offset up and right: the depth of a glass stack -->
+  <g transform="translate(52 -46)" opacity=".8">
+    <use href="#house" fill="url(#glassBack)" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="4"/>
+  </g>
+
+  <!-- the main pane: its thickness edge, a frosted base that blurs the pane behind, then the glass -->
+  <g filter="url(#drop)">
+    <use href="#house" transform="translate(10 14)" fill="#7A3A1C" opacity=".55"/>
+    <use href="#house" fill="#5B4234" opacity=".88"/>
+    <use href="#house" fill="url(#glass)"/>
+  </g>
+  <g clip-path="url(#houseClip)">
+    <!-- light caught along the roof and a diagonal streak across the pane -->
+    <path d="M150 560 L560 150 L640 150 L230 560 Z" fill="url(#streak)" opacity=".55"/>  </g>
+  <use href="#house" fill="none" stroke="url(#rim)" stroke-width="7"/>
+
+  <!-- the dashboard inside: copper Next up, then two glass rows -->
+  <rect x="290" y="520" width="444" height="104" rx="30" fill="url(#copper)" filter="url(#soft)"/>
+  <rect x="290" y="520" width="444" height="104" rx="30" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3"/>
+  <circle cx="345" cy="572" r="16" fill="#FFFFFF" opacity=".95"/>
+  <rect x="382" y="560" width="210" height="24" rx="12" fill="#FFFFFF" opacity=".9"/>
+  <rect x="290" y="656" width="300" height="34" rx="17" fill="#FFFFFF" opacity=".42"/>
+  <rect x="290" y="716" width="200" height="34" rx="17" fill="#FFFFFF" opacity=".26"/>
+  <rect x="616" y="656" width="118" height="94" rx="22" fill="#FFFFFF" opacity=".18" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="3"/>
+  </g>
+</svg>

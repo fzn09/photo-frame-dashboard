@@ -15,22 +15,47 @@ const JSON_CORS = { 'Content-Type': 'application/json' };
 const COOKIE_AGE = 365 * 24 * 3600;
 // Browsers fetch the web-app manifest without cookies, so these must pass the gate or Firefox can't
 // install the dashboard as a full-screen app. They hold only the app name and icons, no family data.
-const PUBLIC = new Set(['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/upload.webmanifest']);
+const PUBLIC = new Set(['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/upload.webmanifest', '/phone.webmanifest',
+  '/phone-icon-180.png', '/phone-icon-192.png', '/phone-icon-512.png',
+  // the key page's two faces (open-licence fonts, no family data)
+  '/fonts/instrument-serif-regular-latin.woff2', '/fonts/archivo-w100-500-latin.woff2']);
+// Pages a key link may return to after setting the cookie. A fixed list, so ?key= can never redirect off the site.
+const KEY_PAGES = new Set(['/phone.html', '/upload.html']);
+
+// An app added to the iPhone home screen keeps its own cookies, apart from Safari's, and has no address bar to type a
+// key link into. So a gated page answers with a one-field form that sends ?key= to the same page.
+function keyPage(url, wrong) {
+  const path = KEY_PAGES.has(url.pathname) ? url.pathname : '/';
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Home HQ</title>' +
+    '<style>@font-face{font-family:IS;src:url(/fonts/instrument-serif-regular-latin.woff2) format("woff2")}' +
+    '@font-face{font-family:AR;font-weight:500;src:url(/fonts/archivo-w100-500-latin.woff2) format("woff2")}' +
+    'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#EEF0F1;color:#2A2018;font:500 17px/1.4 AR,system-ui,sans-serif}' +
+    'form{width:min(340px,calc(100% - 32px));display:flex;flex-direction:column;gap:12px}h1{margin:0 0 4px;font:400 44px/1 IS,Georgia,serif}' +
+    'p{margin:0;color:#55483D}input,button{height:52px;border-radius:14px;font:inherit;font-size:17px}input{padding:0 16px;border:1px solid #D8D3CD;background:#fff;color:inherit}' +
+    'button{border:0;background:#2A2018;color:#EEF0F1;font-weight:600}.e{color:#B42318}</style></head><body>' +
+    '<form method="get" action="' + path + '"><h1>Home HQ</h1>' +
+    (wrong ? '<p class="e">That key didn’t match. Try again.</p>' : '<p>Enter the dashboard key once on this device.</p>') +
+    '<input name="key" type="password" autocomplete="current-password" aria-label="Dashboard key" required autofocus>' +
+    '<button type="submit">Open</button></form></body></html>',
+    { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
 
 function gate(request, env, url) {
   if (!env.DASH_TOKEN) return new Response('DASH_TOKEN is not set', { status: 503 });
   if (PUBLIC.has(url.pathname)) return null;
+  const api = url.pathname.startsWith('/api/');
   const key = url.searchParams.get('key');
   if (key !== null) {
-    if (key !== env.DASH_TOKEN) return new Response('Wrong key', { status: 401 });
+    if (key !== env.DASH_TOKEN) return api ? new Response('Wrong key', { status: 401 }) : keyPage(url, true);
     return new Response(null, { status: 302, headers: {
-      Location: '/',
+      Location: KEY_PAGES.has(url.pathname) ? url.pathname : '/',
       'Set-Cookie': 'hq=' + encodeURIComponent(env.DASH_TOKEN) + '; Max-Age=' + COOKIE_AGE + '; Path=/; Secure; HttpOnly; SameSite=Lax'
     } });
   }
   const cookie = (request.headers.get('Cookie') || '').split(/;\s*/).find(c => c.startsWith('hq='));
   if (cookie && decodeURIComponent(cookie.slice(3)) === env.DASH_TOKEN) return null;
-  return new Response('Open this dashboard with its key link.', { status: 401 });
+  return api ? new Response('Open this dashboard with its key link.', { status: 401 }) : keyPage(url, false);
 }
 
 // webOS TV app (Apartment Twin: a packaged app on file://, so no cookies). It sends X-TV-Token instead.

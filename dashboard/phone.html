@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="phone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EEF0F1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Home HQ">
+  <!-- edge to edge: the page runs under the clock and battery; css/phone.css pads with env(safe-area-inset-*) -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Home HQ</title>
+  <link rel="manifest" href="/phone.webmanifest">
+  <link rel="icon" href="/phone-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/phone-icon-180.png">
+  <script>
+    // Same first guess as index.html: no flash of the day palette at night. App.applyTheme() corrects it.
+    (function () { var h = new Date().getHours(); if (h >= 18 || h < 7) document.documentElement.dataset.theme = 'dark'; })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/views/home.css">
+  <link rel="stylesheet" href="css/views/calendar.css">
+  <link rel="stylesheet" href="css/views/tasks.css">
+  <link rel="stylesheet" href="css/views/shopping.css">
+  <link rel="stylesheet" href="css/views/fridge.css">
+  <link rel="stylesheet" href="css/views/meals.css">
+  <link rel="stylesheet" href="css/views/kitchen.css">
+  <link rel="stylesheet" href="css/views/photos.css">
+  <link rel="stylesheet" href="css/views/ambient.css">
+  <link rel="stylesheet" href="css/phone.css">
+</head>
+<body>
+  <!-- Same shell as index.html, so every view module runs unchanged. The rail stays in the DOM (app.js writes its
+       clock, timer and stale note) but is hidden; Today's cards and the door list below them are the navigation. -->
+  <div class="stage" id="stage" data-mode="day">
+    <nav class="rail" id="rail" aria-label="Sections">
+      <button class="rail-item" data-go="home"><span>Today</span></button>
+      <button class="rail-item" data-go="calendar"><span>Calendar</span></button>
+      <button class="rail-item" data-go="tasks"><span>Chores</span></button>
+      <button class="rail-item" data-go="shopping"><span>Shopping</span></button>
+      <button class="rail-item" data-go="fridge"><span>Fridge</span></button>
+      <button class="rail-item" data-go="meals"><span>Meals</span></button>
+      <button class="rail-item" data-go="kitchen"><span>Kitchen</span></button>
+      <button class="rail-item" data-go="photos"><span>Photos</span></button>
+      <button class="rail-timer" id="railTimer" aria-label="Kitchen timer" hidden></button>
+      <div class="rail-stale" id="railStale" hidden></div>
+      <button class="rail-clock" id="railClock" aria-label="Clock"></button>
+    </nav>
+
+    <main class="views">
+      <section class="view" id="view-home" data-view="home"></section>
+      <section class="view" id="view-calendar" data-view="calendar"></section>
+      <section class="view" id="view-tasks" data-view="tasks"></section>
+      <section class="view" id="view-shopping" data-view="shopping"></section>
+      <section class="view" id="view-fridge" data-view="fridge"></section>
+      <section class="view" id="view-meals" data-view="meals"></section>
+      <section class="view" id="view-kitchen" data-view="kitchen"></section>
+      <section class="view view--bleed" id="view-photos" data-view="photos"></section>
+      <div class="banners" id="banners"></div>
+    </main>
+
+    <header class="p-bar" id="pBar">
+      <button class="p-back" data-back aria-label="Back to Today"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Today</span></button>
+      <button class="p-timer" id="pTimer" data-go="kitchen" hidden></button>
+    </header>
+
+    <div class="p-status" aria-hidden="true"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="sheet-layer" id="sheetLayer"></div>
+    <div class="takeover" id="takeover" role="alertdialog"></div>
+    <div class="ambient" id="ambient"></div>
+    <div class="night" id="night"></div>
+    <div class="demo" id="demo"></div>
+  </div>
+
+  <script type="module" src="/js/phone-main.js"></script>
+</body>
+</html>

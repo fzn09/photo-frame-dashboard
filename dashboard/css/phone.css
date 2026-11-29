@@ -1,0 +1,358 @@
+/* Phone PWA (phone.html only; index.html never links this file, and every rule is scoped to html.phone).
+   Same Silver & Walnut world and the same view modules as the frame, laid out for a 390 px portrait iPhone:
+   Today is one scrolling stack of the frame's Home cards, and each card opens its view as a layer over Today.
+   Sizes are CSS px on a 3x phone held at reading distance, not the frame's 160 ppi wall distance, so the type
+   scale steps down and tap targets follow iOS (44 px floor). */
+
+/* ---------------------------------------------------------------- tokens */
+html.phone {
+  --fs-clock: 84px;
+  --fs-hero: 44px;
+  --fs-xl: 36px;
+  --fs-l: 24px;
+  --fs-m: 19px;
+  --fs-body: 16px;
+  --fs-label: 13px;
+  --fs-min: 13px;
+  --tap: 48px;
+  --gap: 12px;
+  --pad: 16px;
+  --top: calc(env(safe-area-inset-top) + 64px); /* below the back pill */
+  --bottom: calc(env(safe-area-inset-bottom) + 28px);
+  overscroll-behavior: none;
+}
+.phone ::selection { background: rgb(var(--accent-rgb) / .22); }
+.phone input { caret-color: var(--accent); }
+
+/* ---------------------------------------------------------------- shell */
+/* Full screen, edge to edge. An installed iOS app with the translucent status bar can report the fixed viewport one
+   status bar short, so `bottom: 0` stopped above the home bar and left a strip. Size to the large viewport (the whole
+   screen) instead, and paint html/body with the same ground so nothing different can ever show behind it. */
+html.phone, html.phone body {
+  height: 100%; height: 100lvh;
+  background: url('/bg/grain.png') 0 0 / 160px 160px repeat, var(--ground);
+}
+.phone .stage {
+  position: fixed; left: 0; top: 0; right: 0; bottom: auto;
+  width: auto; height: 100vh; height: 100lvh; margin: 0; transform: none;
+  display: block;
+}
+.phone .rail { display: none; }
+.phone .views { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* Every view is a layer. Today stays underneath; an open view rises over it (opacity + a short lift, once per
+   open), and closing lets it fall away to Today. Layers keep their content rendered so they can animate. */
+.phone .view {
+  content-visibility: visible;
+  visibility: hidden; opacity: 0; transform: translateY(28px);
+  transition: opacity .2s cubic-bezier(.2, .8, .2, 1), transform .34s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .34s;
+  overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  padding: var(--top) var(--pad) var(--bottom);
+  background: url('/bg/grain.png') 0 0 / 160px 160px repeat, var(--ground); /* --ground ends in its own colour */
+  z-index: 1;
+}
+.phone .view.is-active { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; z-index: 2; }
+.phone #view-home { visibility: visible; opacity: 1; transform: none; z-index: 1; padding-top: calc(env(safe-area-inset-top) + 10px); }
+.phone .view--bleed { padding: 0; background: #000; }
+@media (prefers-reduced-motion: reduce) { .phone .view { transition: none; transform: none; } }
+
+/* iOS draws white status-bar text over the page (black-translucent, edge to edge). By day the silver ground needs a
+   soft fade behind it to keep the clock and battery readable; Walnut Evening is dark enough on its own. */
+.p-status { display: none; }
+.phone[data-theme="light"] .p-status, .phone:not([data-theme]) .p-status {
+  display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 40; pointer-events: none;
+  height: calc(env(safe-area-inset-top) + 14px);
+  background: linear-gradient(180deg, rgba(42, 32, 24, .42), rgba(42, 32, 24, .24) 60%, rgba(42, 32, 24, 0));
+}
+
+/* back to Today: a floating pill, like the frame's rail item, over whatever the layer scrolls */
+.phone .p-bar {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 0;
+  pointer-events: none;
+}
+.phone .p-bar > * { pointer-events: auto; }
+.phone .stage[data-view="home"] .p-bar { display: none; }
+.p-back {
+  height: 44px; padding: 0 18px 0 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--raise); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--mod-line), var(--lift);
+  font-size: 17px; font-weight: 600;
+}
+.p-back:active, .p-timer:active { transform: scale(.96); }
+.p-timer {
+  height: 44px; padding: 0 16px; border-radius: 999px;
+  background: var(--copper-solid); color: #FFFFFF; box-shadow: var(--lift);
+  font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.p-timer[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- shared components */
+.phone .card { padding: 14px 16px; }
+.phone .btn { min-height: 44px; padding: 0 20px; }
+.phone .icon-btn { width: 44px; height: 44px; }
+.phone .seg button { min-height: 40px; padding: 0 14px; }
+.phone .chip { min-height: 44px; padding: 0 16px; }
+.phone .pill { height: 32px; padding: 0 12px; }
+.phone .h-ico { width: 34px; height: 34px; }
+
+.phone .toasts { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.phone .toast { min-height: 56px; max-width: 100%; padding-left: 18px; }
+.phone .toast-msg { padding: 14px 8px 14px 0; }
+.phone .toast-undo { min-height: 44px; padding: 0 16px; }
+
+/* sheets come up from the bottom edge, full width */
+.phone .sheet {
+  left: 0; right: 0; top: auto; bottom: 0;
+  width: auto; height: auto; max-height: calc(100% - env(safe-area-inset-top) - 20px);
+  border-radius: 24px 24px 0 0; border-width: 1px 0 0;
+  transform: translateY(100%); opacity: 1;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.phone .sheet-layer.is-open .sheet { transform: none; }
+.phone .sheet-x { width: 44px; height: 44px; top: 12px; right: 12px; }
+.phone .sheet-pad { padding: 22px 18px 24px; }
+.phone .sheet-h { font-size: 34px; margin: 4px 52px 16px 0; }
+.phone .sheet-actions { flex-wrap: wrap; }
+
+.phone .banners { top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; }
+.phone .banner { min-height: 64px; padding: 8px 8px 8px 16px; gap: 10px; }
+.phone .banner-btn { min-height: 44px; padding: 0 14px; }
+
+.phone .tk-door, .phone .tk-alarm { left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.phone .tk-alarm { top: calc(env(safe-area-inset-top) + 24px); }
+.phone .tk-title { font-size: 48px; }
+.phone .tk-huge { font-size: 72px; }
+.phone .tk-actions { flex-wrap: wrap; }
+.phone .tk-btn { min-height: 64px; min-width: 0; }
+.phone .tk-alarm-icon { width: 96px; height: 96px; }
+.phone .demo-panel { width: 100%; padding-top: calc(env(safe-area-inset-top) + 20px); }
+
+/* view titles: the frame's 52 px headline, at phone scale */
+.phone .s-head h1, .phone .c-head h1, .phone .m-head h1, .phone .k-head h1 { font-size: 40px; }
+.phone .s-count .num, .phone .c-count .num { font-size: 36px; }
+.phone .s-head, .phone .c-head { flex-wrap: wrap; gap: 4px 14px; }
+.phone .s-head h1, .phone .c-head h1 { flex: 1 1 100%; }
+.phone .s-count, .phone .c-count { padding-top: 0; }
+
+/* ---------------------------------------------------------------- Today */
+.phone .home { height: auto; display: flex; flex-direction: column; gap: var(--gap); }
+.phone .home > .h-amb { display: none; } /* Ambient is a wall mode */
+.phone .h-clock { order: 1; }
+.phone .h-weather { order: 2; }
+.phone .h-hero-slot { order: 3; }
+.phone .h-lanes { order: 4; }
+.phone .h-row { order: 5; }
+.phone .h-transit { order: 6; }
+.phone .p-doors { order: 7; }
+
+/* clock left, weekday and date stacked right, on one baseline band */
+.phone .h-clock { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 8px 2px 2px; }
+.phone .h-date { text-align: right; }
+
+.phone .h-weather.card { gap: 8px; padding: 14px 16px 10px; }
+.phone .h-wx-top { flex-wrap: wrap; gap: 10px 12px; }
+.phone .h-wx-icon svg { width: 44px; height: 44px; }
+.phone .h-wx-side { display: none; } /* sunrise and sunset: the first screen is for today's decisions */
+.phone .h-wx-say { white-space: normal; }
+.phone .h-hr { padding: 4px 0; }
+.phone .h-hr-i svg { width: 20px; height: 20px; }
+
+.phone .h-hero { padding: 16px 18px 14px; gap: 10px; }
+.phone .h-hero-title { font-size: 32px; }
+
+/* the people's day: one person under the other (two lanes side by side truncate every title at 390 px) */
+.phone .h-lanes.card { grid-template-columns: 1fr !important; gap: 18px 0; }
+.phone .h-lane-head b { font-size: 26px; }
+.phone .h-ev { gap: 10px; }
+.phone .h-ev-t { min-width: 50px; font-size: 15px; }
+.phone .h-quiet { grid-template-columns: 1fr; height: auto; gap: 14px; }
+.phone .h-quiet-r { padding: 12px 0 0; box-shadow: inset 0 1px 0 var(--line); }
+.phone .h-quiet-l.is-solo .h-quiet-h { font-size: 32px; }
+.phone .h-ag-d { width: 88px; font-size: 17px; }
+.phone .h-ag .h-ev-t { min-width: 50px; }
+/* the people's rows lead the card; today's cooking follows them (Meals has its own door below) */
+.phone .h-mband { order: 10; flex-wrap: wrap; gap: 8px 14px; margin: 4px 0 0; padding: 10px 0 0; border-bottom: 0; box-shadow: inset 0 1px 0 var(--line); }
+.phone .h-meal { flex: 1 1 100%; }
+
+/* shopping, fridge, chores and the photo: two by two */
+.phone .h-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.phone .h-row > .card, .phone .h-photo { min-height: 170px; }
+.phone .h-row .card { padding: 12px 14px; gap: 6px; }
+.phone .h-stat { height: 40px; }
+.phone .h-recent li { line-height: 1.6; }
+.phone .h-exp { font-size: 13px; padding-left: 6px; }
+.phone .h-photo-cap { padding: 22px 12px 10px; }
+.phone .h-photo-cap span { font-size: 17px; }
+.phone .h-age { top: 8px; right: 10px; font-size: 13px; }
+
+/* "More": the views with no card on Today, as ruled rows in one glass card */
+.phone .p-doors { display: flex; flex-direction: column; padding: 4px 16px; }
+.phone .p-doors[hidden] { display: none; }
+.p-door { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); text-align: left; }
+.p-door:first-child { border-top: 0; }
+.p-door:active { background: rgb(var(--ov) / .06); }
+.p-door-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.p-door-t > b { font-size: var(--fs-l); line-height: 1.05; }
+.p-door-t small { font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-door-t small b { font-weight: 700; color: var(--accent); } /* a running timer is now: copper */
+.p-door-c { color: var(--mute); }
+
+/* ---------------------------------------------------------------- Calendar */
+/* the time grid scrolls itself, so the layer doesn't */
+.phone #view-calendar { padding: var(--top) 12px 0; overflow: hidden; }
+.phone .cal-head { height: auto; flex-wrap: wrap; gap: 8px 6px; margin-bottom: 10px; }
+.phone .cal-head .icon-btn { width: 44px; height: 44px; }
+.phone .cal-head .btn { min-height: 44px; padding: 0 14px; }
+.phone .cal-title { flex: 1 1 0; min-width: 0; padding: 0 2px; gap: 0; flex-direction: column; align-items: flex-start; }
+.phone .cal-title .serif { font-size: 28px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.phone .cal-head [data-today] { margin-right: 0; }
+.phone .cal-head .seg { flex: 1 1 100%; display: flex; }
+.phone .cal-head .seg button { flex: 1 1 0; min-height: 40px; padding: 0 6px; font-size: 15px; }
+.phone .cal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.phone .grid-scroll { padding-bottom: env(safe-area-inset-bottom); }
+.phone .lane-head { padding: 0 6px 8px; gap: 6px; }
+.phone .lane-head b, .phone .day-head b { font-size: 17px; }
+.phone .day-head { padding: 0 6px 6px; gap: 6px; }
+.phone .day-head .num { font-size: 22px; }
+.phone .ev { padding: 6px 8px; border-radius: 10px; }
+.phone .ev-title { font-size: 15px; padding-right: 0; }
+.phone .ev-with { display: none; }
+.phone .ad { min-height: 40px; padding: 0 10px; font-size: 15px; }
+.phone .allday-grid { gap: 4px; }
+.phone .ad-meals { flex-wrap: wrap; gap: 4px 14px; }
+.phone .now-line span { font-size: 13px; padding: 2px 5px; right: calc(100% + 6px); top: -12px; }
+.phone .cal-empty { font-size: 28px; }
+.phone .cal-next { flex-wrap: wrap; gap: 4px 12px; }
+
+/* week: the seven days as one list, top to bottom */
+.phone .week { height: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+.phone .wk-head b { font-size: 19px; }
+.phone .wk-ev { min-height: 52px; }
+.phone .wk-n { -webkit-line-clamp: 1; }
+
+/* month: still a seven-column grid, at phone scale */
+.phone .month { padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+.phone .mo-dow, .phone .mo-grid { gap: 4px; }
+.phone .mo-dow .label { padding-left: 2px; gap: 0; }
+.phone .mo-dow .label::before { display: none; }
+.phone .mo-cell { padding: 6px; border-radius: 10px; }
+.phone .mo-cell .num { font-size: 20px; }
+.phone .mo-dots { gap: 3px; }
+.phone .mo-dots i { width: 8px; height: 8px; }
+
+.phone .evs-band { padding: 22px 18px 20px; }
+.phone .evs-band h2 { font-size: 40px; padding-right: 48px; }
+.phone .evs-time { font-size: 26px; }
+.phone .evs-body { padding: 8px 18px 24px; }
+.phone .evs-row { min-height: 60px; gap: 14px; }
+.phone .evs-notes { font-size: 19px; }
+.phone .more-row { min-height: 56px; padding: 0 16px; }
+
+/* ---------------------------------------------------------------- Shopping and Fridge */
+.phone .shop, .phone .fridge { height: auto; display: flex; flex-direction: column; gap: 12px; }
+/* the category rail becomes a sideways strip of pills */
+.phone .cats { flex: none; flex-direction: row; gap: 4px; padding: 6px; border-radius: 28px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.phone .cat { min-height: 44px; padding: 0 14px; border-radius: 999px; }
+.phone .cat span { overflow: visible; }
+.phone .cats-sep { width: 1px; height: 24px; margin: 0 4px; align-self: center; }
+.phone .f-rail::after { display: none; }
+.phone .panel { min-height: 0; overflow: visible; padding: 2px 16px 12px; }
+.phone .s-cols, .phone .f-cols { column-count: 1; }
+.phone .s-row { min-height: 56px; }
+.phone .s-box, .phone .c-box { width: 32px; height: 32px; border-radius: 10px; }
+.phone .s-name b { font-size: 17px; }
+.phone .s-q { min-width: 44px; height: 44px; }
+.phone .s-qty .num { font-size: 40px; }
+.phone .s-empty { height: auto; font-size: 30px; padding: 48px 0; }
+.phone .s-drawer-h { min-height: 56px; padding: 0 16px; }
+.phone .s-drawer-list { grid-template-columns: 1fr; padding: 0 8px 12px; }
+.phone .s-got { min-height: 48px; }
+.phone .s-input-wrap { height: 56px; padding: 0 16px; }
+.phone .s-usuals, .phone .c-usuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone .s-ac-row { min-height: 56px; padding: 0 12px 0 16px; }
+
+.phone .fridge .s-head { gap: 4px 12px; }
+.phone .f-checked { flex: 1 1 100%; padding-top: 0; white-space: normal; }
+.phone .f-used { min-height: 44px; padding: 0 16px; }
+.phone .f-row { min-height: 56px; gap: 8px; }
+.phone .f-name small { flex-wrap: wrap; gap: 0 8px; }
+.phone .f-tag { min-width: 0; }
+.phone .f-x { min-height: 44px; padding: 0 14px; }
+.phone .f-big .f-row { min-height: 64px; }
+
+/* ---------------------------------------------------------------- Chores */
+.phone .chores { height: auto; }
+.phone .c-list { flex: none; }
+.phone .c-rows { columns: 1; }
+.phone .c-row { min-height: 60px; gap: 12px; }
+.phone .c-late, .phone .c-soon { font-size: 15px; }
+.phone .c-empty { font-size: 30px; padding: 40px 0; }
+.phone .c-add-h { flex-wrap: wrap; gap: 10px; }
+.phone .c-pick button { min-height: 44px; }
+
+/* ---------------------------------------------------------------- Meals */
+.phone .m { height: auto; }
+.phone .m-head { height: auto; flex-wrap: wrap; gap: 4px 12px; }
+.phone .m-head h1 { flex: 1 1 100%; }
+.phone .m-device { margin-left: 0; min-height: 40px; }
+/* the week strip scrolls sideways, edge to edge */
+.phone .mc-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84px; gap: 6px; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.phone .mc-day { height: 92px; grid-template-columns: 1fr; align-content: space-between; padding: 8px 10px; }
+.phone .mc-th img, .phone .mc-th .m-noimg { width: 26px; height: 26px; margin-left: -10px; }
+.phone .mc-main { flex-direction: column; overflow: visible; }
+.phone .mc-card { flex: none; }
+.phone .mc-card > img { flex: none; height: 210px; min-height: 0; }
+.phone .mc-main[data-n="1"] .mc-card { flex-direction: column; }
+.phone .mc-main[data-n="1"] .mc-card > img { width: 100%; height: 210px; flex: none; }
+.phone .mc-main[data-n="1"] .mc-in { width: 100%; }
+.phone .mc-in { padding: 12px 16px 16px; }
+.phone .mc-in .r-ing { columns: 1; }
+.phone .mc-more { min-height: 48px; margin-top: 12px; }
+.phone .m-empty { padding: 48px 0; }
+
+.phone .sheet--recipe .sheet-pad { height: auto; padding: 18px 16px 24px; }
+.phone .sheet--recipe .r-title { padding-right: 0; font-size: 30px; }
+.phone .r { height: auto; }
+.phone .r-top { grid-template-columns: 1fr; gap: 12px; }
+.phone .r-top > img, .phone .r-top > .m-noimg { width: calc(100% - 56px); height: 190px; }
+.phone .r-facts { flex-wrap: wrap; gap: 8px 20px; }
+.phone .r-cols { grid-template-columns: 1fr; gap: 18px; }
+.phone .r-col { overflow: visible; }
+.phone .r-col::after { display: none; }
+.phone .r-ing li { grid-template-columns: 92px minmax(0, 1fr); }
+.phone .r-steps li { grid-template-columns: 30px 1fr; }
+
+/* ---------------------------------------------------------------- Kitchen: timers first, then the calculator */
+.phone .kitchen { height: auto; display: flex; flex-direction: column; gap: 14px; }
+.phone .k-side { order: 1; }
+.phone .k-calc { order: 2; }
+.phone .k-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.phone .k-chip { min-height: 52px; }
+.phone .kitchen.is-idle .k-presets { flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 76px; }
+.phone .k-chip { min-width: 0; overflow: hidden; }
+.phone .k-chip--screen { grid-column: 1 / -1; }
+.phone .k-chip--screen span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.phone .kitchen.is-idle .k-presets .k-chip { font-size: 32px; }
+.phone .k-timers { flex: none; }
+.phone .k-timer { flex: none; min-height: 96px; padding: 0 6px 0 18px; gap: 10px; }
+.phone .k-t-time { min-width: 0; font-size: 56px; }
+.phone .k-t-x { width: 44px; height: 44px; }
+.phone .k-display { font-size: 48px; }
+.phone .k-conv .k-chip { min-height: 44px; }
+.phone .k-keys { flex: none; grid-auto-rows: 60px; }
+.phone .k-key { font-size: 26px; }
+
+/* ---------------------------------------------------------------- Photos (full bleed under the back pill) */
+.phone .photos::before { height: calc(env(safe-area-inset-top) + 80px); }
+.phone .ph-top { top: calc(env(safe-area-inset-top) + 8px); right: 12px; }
+.phone .ph-bottom { right: 12px; bottom: calc(env(safe-area-inset-bottom) + 16px); }
+.phone .ph-btn { height: 44px; min-width: 44px; padding: 0 14px; }
+.phone .ph-zone { top: calc(env(safe-area-inset-top) + 64px); bottom: calc(env(safe-area-inset-bottom) + 80px); }
+.phone .cap { left: 16px; right: 16px; max-width: none; bottom: calc(env(safe-area-inset-bottom) + 84px); }
+.phone .cap-date { font-size: 44px; }
+.phone .ph-live-bar { flex-wrap: wrap; gap: 12px; padding: 80px 16px calc(env(safe-area-inset-bottom) + 16px); }
+.phone .ph-live-cap b { font-size: 28px; }

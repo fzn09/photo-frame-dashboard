@@ -18,7 +18,8 @@ export default defineConfig({
     target: 'chrome106',
     cssTarget: 'chrome61',
     // upload.html is the phone receipt page. A separate entry, so nothing of it lands in the frame bundle.
-    rollupOptions: { input: { main: 'index.html', upload: 'upload.html' } },
+    // phone.html is the iPhone PWA: the same modules plus js/phone.js and css/phone.css, which the frame never loads.
+    rollupOptions: { input: { main: 'index.html', upload: 'upload.html', phone: 'phone.html' } },
   },
   server: { host: true },
 });
