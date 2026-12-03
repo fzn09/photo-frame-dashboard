@@ -67,16 +67,34 @@
     checkVersion(paintStatus); // the sheet may still be open when the answer arrives
   };
 
+  // Tell whoever is looking once per page life; the frame still reloads by itself when idle (below).
+  var told = false;
+  function notify() {
+    if (!stale || told) return;
+    told = true;
+    App.toast('New version ready', { icon: 'bolt', ms: 60000, action: { label: 'Reload', fn: function () { location.reload(); } } });
+  }
+
   App.on('ready', function () {
     // Demo mode keeps the clock hold for its own panel (see the About button there).
     if (!App.demo) App.hold(App.$('#railClock'), 700, { done: App.openAbout });
-    checkVersion();
+    checkVersion(notify);
   });
 
   // Every 30 min: ask again; once a newer build exists, reload as soon as the frame is not in day mode.
   App.on('minute', function () {
     if (!B) return;
-    if (++checks % 30 === 0) checkVersion();
+    if (++checks % 30 === 0) checkVersion(notify);
     if (stale && App.mode !== 'day' && Date.now() - bootAt > 300000) location.reload(); // 5 min: no reload loop if the page is served stale
+  });
+
+  // The phone PWA sleeps in the background (iOS pauses timers), so ask on every return. Nobody is mid-task
+  // the moment the app comes back, so reload straight away; the 1 min guard stops a loop on a stale CDN copy.
+  document.addEventListener('visibilitychange', function () {
+    if (!B || document.hidden) return;
+    checkVersion(function () {
+      if (stale && App.phone && Date.now() - bootAt > 60000) location.reload();
+      else notify();
+    });
   });
 })();
