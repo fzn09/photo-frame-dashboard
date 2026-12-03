@@ -252,7 +252,25 @@ window.DATA = (function () {
       [['Zwiebeln zerkleinern. ', '5 Sek./Stufe 5', ''], ['Currypaste andünsten. ', '3 Min./120°C/Stufe 1', ''], ['Kokosmilch und Gemüse garen. ', '20 Min./100°C/Stufe 1', '']]),
     'sample-suppe': recipe('sample-suppe', 'Kürbissuppe mit Feta', 35, 12, 310,
       [['1 kg', 'Hokkaido-Kürbis'], ['100 g', 'Zwiebeln'], ['800 g', 'Gemüsebrühe'], ['100 g', 'Sahne'], ['100 g', 'Feta']],
-      [['Zwiebeln zerkleinern. ', '5 Sek./Stufe 5', ''], ['Kürbis und Brühe garen. ', '22 Min./100°C/Stufe 1', ''], ['Sahne zugeben und pürieren.']])
+      [['Zwiebeln zerkleinern. ', '5 Sek./Stufe 5', ''], ['Kürbis und Brühe garen. ', '22 Min./100°C/Stufe 1', ''], ['Sahne zugeben und pürieren.']]),
+    'sample-orzo': recipe('sample-orzo', 'Orzo mit Brokkoli und Ricotta', 25, 10, 520,
+      [['250 g', 'Orzo'], ['300 g', 'Brokkoli'], ['150 g', 'Ricotta'], ['20 g', 'Butter'], ['1', 'Zitrone'], ['40 g', 'Parmesan'], ['10 Blätter', 'Basilikum']],
+      [['Parmesan zerkleinern. ', '10 Sek./Stufe 10', ''], ['Orzo und Brokkoli garen. ', '12 Min./100°C/Linkslauf/Stufe 1', ''], ['Ricotta, Butter und Zitrone unterrühren.']]),
+    'sample-frittata': recipe('sample-frittata', 'Spinat-Ricotta-Frittata', 30, 12, 390,
+      [['6', 'Eier'], ['150 g', 'Babyspinat'], ['125 g', 'Ricotta'], ['50 g', 'Gouda, gerieben'], ['100 g', 'Milch']],
+      [['Eier, Milch und Gouda verrühren. ', '20 Sek./Stufe 4', ''], ['Spinat und Ricotta unterheben, in der Pfanne stocken lassen.']])
+  };
+
+  // ---------------------------------------------------------------- cook from the fridge (mock — replaced by /api/cook)
+  var cookItem = function (id, name, min, have, miss, soon, soonIng) { return { id: id, name: name, min: min, img: '', photo: '', level: 'Easy', have: have, miss: miss, soon: soon, soonIng: soonIng || [] }; };
+  var cook = {
+    stock: 15, soon: 4, anchors: ['Babyspinat', 'Ricotta', 'Broccoli'], updatedAt: new Date(Date.now() - 36e5).toISOString(),
+    suggestions: [
+      cookItem('sample-orzo', 'Orzo mit Brokkoli und Ricotta', 25, ['Orzo', 'Brokkoli', 'Ricotta', 'Butter', 'Basilikum'], ['Zitrone', 'Parmesan'], ['Ricotta', 'Broccoli'], ['Brokkoli', 'Ricotta']),
+      cookItem('sample-frittata', 'Spinat-Ricotta-Frittata', 30, ['Eier', 'Babyspinat', 'Ricotta', 'Gouda, gerieben'], ['Milch'], ['Babyspinat', 'Ricotta'], ['Babyspinat', 'Ricotta']),
+      cookItem('sample-curry', 'Gemüse-Curry mit Reis', 45, ['Karotten'], ['Basmatireis', 'Currypaste', 'Kokosmilch', 'Blumenkohl'], []),
+      cookItem('sample-suppe', 'Kürbissuppe mit Feta', 35, ['Sahne'], ['Hokkaido-Kürbis', 'Feta'], [])
+    ]
   };
 
   return {
@@ -262,7 +280,7 @@ window.DATA = (function () {
     events: events, busyExtras: busyExtras,
     chores: chores, choreUsuals: choreUsuals,
     catOrder: catOrder, groceries: groceries, catalog: catalog, usuals: usuals, fridge: fridge, fridgeMeta: fridgeMeta,
-    weather: weather, webcams: webcams, photos: photos, transit: transit, meals: meals, recipes: recipes,
+    weather: weather, webcams: webcams, photos: photos, transit: transit, meals: meals, recipes: recipes, cook: cook,
     _gid: function () { return 'g' + (++gid); }
   };
 })();

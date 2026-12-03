@@ -51,6 +51,12 @@
     App.emit('fridge');
   }
 
+  // Cook from the fridge (cook.js on the Worker): ranked Cookidoo recipes. The Meals view paints its fridge tab from it.
+  function updateCook(data) {
+    D.cook = { stock: data.stock || 0, soon: data.soon || 0, anchors: data.anchors || [], updatedAt: data.updatedAt || '', suggestions: data.suggestions || [] };
+    App.emit('cook');
+  }
+
   function updateMeals(data) {
     D.meals = { days: data.days || [], device: data.device || '' };
     App.emit('data');
@@ -193,7 +199,7 @@
     var now = Date.now(), never = false, oldest = now;
     Object.keys(feeds).forEach(function (k) {
       var f = feeds[k];
-      if (f.off || k === 'config' || (k === 'fridge' && !App.enabled('fridge')) || (k === 'chores' && !App.enabled('tasks')) || (k === 'meals' && !App.enabled('meals'))) return;
+      if (f.off || k === 'config' || (k === 'fridge' && !App.enabled('fridge')) || (k === 'chores' && !App.enabled('tasks')) || ((k === 'meals' || k === 'cook') && !App.enabled('meals'))) return;
       if (!f.ok) never = true;
       else if (now - f.ok > 2 * f.every) oldest = Math.min(oldest, f.ok);
     });
@@ -218,5 +224,7 @@
     pullChores = poll('chores', updateChores, 5, function () { return choreWrites > 0 || !App.enabled('tasks'); });
     poll('transit',  updateTransit,   1);
     poll('meals',    updateMeals,    30, function () { return !App.enabled('meals'); });
+    // The Worker caches the search for 6 h and re-runs it when the fridge changes, so this poll is cheap
+    poll('cook',     updateCook,     30, function () { return !App.enabled('meals'); });
   });
 })();

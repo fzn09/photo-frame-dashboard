@@ -17,8 +17,9 @@ export default defineConfig({
   build: {
     target: 'chrome106',
     cssTarget: 'chrome61',
-    // upload.html is the phone receipt page. A separate entry, so nothing of it lands in the frame bundle.
-    rollupOptions: { input: { main: 'index.html', upload: 'upload.html' } },
+    // upload.html (receipts) and cook.html (recipes from the fridge) are phone pages. Separate entries, so nothing
+    // of them lands in the frame bundle.
+    rollupOptions: { input: { main: 'index.html', upload: 'upload.html', cook: 'cook.html' } },
   },
   server: { host: true },
 });

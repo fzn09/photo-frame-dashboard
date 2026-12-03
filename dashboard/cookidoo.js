@@ -1,4 +1,4 @@
-// Cookidoo (Thermomix) week plan and recipes for the Meals view. Read-only.
+// Cookidoo (Thermomix) week plan and recipes for the Meals view. Read-only. Recipe search for the fridge tab: cook.js.
 // Port of the calls in miaucl/cookidoo-api (unofficial, reverse-engineered): OIDC refresh-token grant against
 // the Vorwerk CIAM, then the planning service's "my-week" endpoint on the country domain.
 // Login is not done here. Seed the refresh token once into KV (see SETUP.md, section Cookidoo).
@@ -18,7 +18,7 @@ const JSON_H = { 'Content-Type': 'application/json' };
 let tokenEndpoint = null; // per isolate
 let weekPath = null;
 
-function cfg(env) {
+export function cfg(env) {
   return { host: env.COOKIDOO_HOST || 'cookidoo.de', lang: env.COOKIDOO_LANG || 'de-DE' };
 }
 
@@ -147,6 +147,7 @@ export function mapRecipe(r, imgRoute = '/api/meals/img?u=') {
     id: r.id,
     name: r.title,
     img: picture(r.descriptiveAssets?.[0], PHOTO, imgRoute),
+    thumb: picture(r.descriptiveAssets?.[0], THUMB, imgRoute),
     total: time('totalTime'),
     active: time('activeTime'),
     level: LEVEL[r.difficulty] || r.difficulty || '',
@@ -176,7 +177,7 @@ export function mapCustomRecipe(body, imgRoute = '/api/meals/img?u=') {
   };
 }
 
-function api(env, token, path) {
+export function api(env, token, path) {
   const { host } = cfg(env);
   return fetch(`https://${host}/${path}`, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'User-Agent': UA } });
 }

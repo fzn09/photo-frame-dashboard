@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F2EEE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181816" media="(prefers-color-scheme: dark)">
+  <title>Cook from the fridge</title>
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="css/upload.css">
+  <link rel="stylesheet" href="css/cook.css">
+</head>
+<body>
+  <main class="up">
+    <h1>Cook tonight</h1>
+    <p id="sub" class="up-hint">Cookidoo recipes ranked by what the fridge holds. Plan the one you pick in the Cookidoo app.</p>
+    <p id="status" class="up-msg" role="status" hidden></p>
+    <ul id="list" class="ck-list"></ul>
+
+    <form id="prefs" class="ck-prefs">
+      <h2>Filters</h2>
+      <div class="ck-row">
+        <label>Max. time
+          <select id="maxMin"><option value="0">Any</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select>
+        </label>
+        <label>Thermomix
+          <select id="tm"><option value="">Any</option><option>TM5</option><option>TM6</option><option>TM7</option></select>
+        </label>
+      </div>
+      <label for="pantry">Always in the pantry <small>never counted as missing, comma-separated</small></label>
+      <textarea id="pantry" rows="3"></textarea>
+      <label for="ignore">Ignore in the fridge <small>never used to search, comma-separated</small></label>
+      <textarea id="ignore" rows="2"></textarea>
+      <button id="save" class="up-btn up-btn--main" type="submit">Save and search again</button>
+    </form>
+  </main>
+  <script type="module" src="js/cook-page.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 // Cloudflare Worker — API proxy for home dashboard
-// Routes: /api/weather, /api/calendar, /api/shopping (Bring!: GET list, POST write), /api/fridge (REWE receipts in KV: GET list, POST used up), /api/ingest (the REWE job pushes here: bearer key, no cookie), /api/receipt/commit (phone upload page: reviewed receipt lines into KV), /api/chores (TickTick), /api/config (visible views), /api/transit, /api/photos (Unsplash stock stream), /api/meals + /api/meals/recipe + /api/meals/img (Cookidoo week plan, cookidoo.js)// All other paths go to Cloudflare Assets (run_worker_first in wrangler.jsonc, so the gate below covers them).
+// Routes: /api/weather, /api/calendar, /api/shopping (Bring!: GET list, POST write), /api/fridge (REWE receipts in KV: GET list, POST used up), /api/ingest (the REWE job pushes here: bearer key, no cookie), /api/receipt/commit (phone upload page: reviewed receipt lines into KV), /api/chores (TickTick), /api/config (visible views), /api/transit, /api/photos (Unsplash stock stream), /api/meals + /api/meals/recipe + /api/meals/img (Cookidoo week plan, cookidoo.js), /api/cook + /api/cook/prefs (Cookidoo recipes from the fridge, cook.js)
+// All other paths go to Cloudflare Assets (run_worker_first in wrangler.jsonc, so the gate below covers them).
 //
 // Access gate: the whole site (page, assets and /api/*) needs the `hq` cookie, which holds DASH_TOKEN.
 // Open https://<worker>/?key=<DASH_TOKEN> once on the frame to set it (one year). The page JS carries the
@@ -7,6 +8,7 @@
 
 import { parseViews } from './views.js';
 import { handleMeals, handleMealRecipe, handleMealImage } from './cookidoo.js';
+import { handleCook, handleCookPrefs } from './cook.js';
 import { mapIngest, applyUsed, mapManual, mergeManual } from './rewe-map.js';
 import { shelf } from './calc.js';
 
@@ -97,6 +99,8 @@ async function route(request, env, url) {
     if (pathname === '/api/meals')    return await handleMeals(env);
     if (pathname === '/api/meals/recipe') return await handleMealRecipe(env, url);
     if (pathname === '/api/meals/img') return await handleMealImage(url);
+    if (pathname === '/api/cook')     return await handleCook(env);
+    if (pathname === '/api/cook/prefs') return (request.method === 'POST' && guard(request, env)) || await handleCookPrefs(request, env);
   } catch (err) {
     console.error(pathname, err); // details stay in the Worker logs (wrangler tail), not in the response
     return new Response('{"error":"upstream failed"}', { status: 502, headers: JSON_CORS });

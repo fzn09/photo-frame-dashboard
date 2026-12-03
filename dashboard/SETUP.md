@@ -19,6 +19,7 @@ order and skip the ones you don't need. A feed with no credentials keeps its sam
   - [Receipt upload from the phone](#receipt-upload-from-the-phone)
   - [TickTick chores](#ticktick-chores)
   - [Cookidoo meals](#cookidoo-meals)
+  - [Recipes from the fridge](#recipes-from-the-fridge)
   - [Unsplash photos](#unsplash-photos)
   - [Live cams](#live-cams)
 - [Part 3: Test and deploy](#part-3-test-and-deploy)
@@ -303,6 +304,31 @@ The Cookidoo API is unofficial, reverse-engineered by
 The refresh token is a credential, so don't commit it or paste it into chats. To use another country, set
 `COOKIDOO_HOST` and `COOKIDOO_LANG`. To hide meals everywhere, drop `meals` from `VIEWS`.
 
+### Recipes from the fridge
+
+**Needs:** the Cookidoo refresh token (above) and the REWE fridge feed. No extra secret.
+
+Meals has a second tab, **From the fridge**. The Worker (`cook.js`) takes the fridge items that aren't used up,
+searches Cookidoo for up to three of them (use-soon items first), loads the top 10 hits and ranks them: most use-soon
+items first, then the largest share of ingredients in the fridge. Pantry staples never count as missing. The frame
+shows the best four. Its only write is **Add N to Bring!** for the missing ingredients. You plan the recipe in the
+Cookidoo app.
+
+The phone page `/cook.html` (same access cookie as `upload.html`) shows up to 12 recipes, links each to Cookidoo, and
+edits the filters: maximum time, Thermomix model, the pantry list and an ignore list (stored in `FRIDGE_KV` under
+`cook:prefs`). The Worker caches the result in `COOKIDOO_KV` under `cook:cache` for 6 hours and searches again when
+the fridge, the filters or the date change.
+
+The search endpoint (`GET <host>/search/<locale>`) is unofficial, ported from `search_recipes` in
+[miaucl/cookidoo-api](https://github.com/miaucl/cookidoo-api). After you deploy, open `/api/cook`:
+
+| Result | Meaning |
+|---|---|
+| `suggestions` holds recipes | Working |
+| `suggestions` empty, `stock` 0 | No fridge items: run the REWE job or upload a receipt |
+| `suggestions` empty, `stock` > 0 | Nothing matched: loosen the filters on `/cook.html` |
+| 502, and `wrangler tail` shows `Cookidoo search 4xx` | The search path changed upstream: compare with the library |
+
 ### Unsplash photos
 
 **Needs:** a free access key from [unsplash.com/developers](https://unsplash.com/developers) in `UNSPLASH_KEY`.
@@ -436,7 +462,7 @@ doesn't matter. Unknown names are ignored, and an empty or invalid value falls b
 | `tasks` | Chores | Shared list with quick-add tiles | TickTick |
 | `shopping` | Shopping | List with write-back | Bring! |
 | `fridge` | Fridge | What the receipts say we bought, with estimated use-by | REWE eBon |
-| `meals` | Meals | Week plan and recipes | Cookidoo |
+| `meals` | Meals | Week plan and recipes, recipes from the fridge | Cookidoo, REWE fridge |
 | `kitchen` | Kitchen | Calculator, conversions and timers | None |
 | `photos` | Photos | Slideshow and live cams | Unsplash, cams |
 
@@ -490,8 +516,8 @@ weather.
 | Key | Where | Description |
 |---|---|---|
 | `VITE_DASH_TOKEN` | `dashboard/.env` | Same value as `DASH_TOKEN`, baked in at build time |
-| `COOKIDOO_KV` | KV binding in `wrangler.jsonc` | Holds the Cookidoo token pair under the key `tokens` |
-| `FRIDGE_KV` | KV binding in `wrangler.jsonc` | Holds the receipt items (`rewe:latest`) and used-up ids (`rewe:used`) |
+| `COOKIDOO_KV` | KV binding in `wrangler.jsonc` | Holds the Cookidoo token pair under the key `tokens` and the fridge recipe cache under `cook:cache` |
+| `FRIDGE_KV` | KV binding in `wrangler.jsonc` | Holds the receipt items (`rewe:latest`), used-up ids (`rewe:used`) and the `/cook.html` filters (`cook:prefs`) |
 
 ### What each feed needs
 

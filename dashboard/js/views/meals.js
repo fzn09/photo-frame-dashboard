@@ -1,8 +1,10 @@
 // Meals: Cookidoo week plan. Week strip on top, the chosen day's recipes below; a tap opens the recipe sheet,
 // which Today and Calendar reuse. The plan has no meal slot or time, so nothing here implies one.
+// Second tab, "From the fridge": Cookidoo recipes ranked by what the fridge holds (D.cook from /api/cook, cook.js).
+// Planning stays in the Cookidoo app; the only write here is adding missing ingredients to Bring!.
 (function () {
   'use strict';
-  var D = window.DATA, V = { el: null, day: null, today: null }, cache = {};
+  var D = window.DATA, V = { el: null, day: null, today: null, tab: 'week' }, cache = {};
   var DAYS = [0, 1, 2, 3, 4, 5, 6], RETRY = [3000, 10000];
 
   function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -11,8 +13,10 @@
   function find(id) {
     var hit = null;
     D.meals.days.forEach(function (d) { d.recipes.forEach(function (r) { if (r.id === id) hit = r; }); });
+    if (!hit) hit = cookFind(id);
     return hit || { id: id, name: '', min: 0, img: '', photo: '' };
   }
+  function cookFind(id) { return D.cook.suggestions.filter(function (s) { return s.id === id; })[0] || null; }
   function mins(m) { return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; }
   function pic(src) { return src ? '<img src="' + App.esc(src) + '" alt="">' : '<div class="m-noimg">' + App.icon('utensils', 28) + '</div>'; }
 
@@ -79,11 +83,18 @@
   };
 
   // ---- view
+  function tabs() {
+    return '<div class="m-seg" role="group" aria-label="Meals">' + [['week', 'Week plan'], ['fridge', 'From the fridge']].map(function (t) {
+      return '<button data-tab="' + t[0] + '" aria-pressed="' + (V.tab === t[0]) + '"' + (V.tab === t[0] ? ' class="is-on"' : '') + '>' + t[1] + '</button>';
+    }).join('') + '</div>';
+  }
   function head() {
-    var n = 0, age = App.feedAge ? App.feedAge('meals') : 0;
+    var n = 0, fr = V.tab === 'fridge', age = App.feedAge ? App.feedAge(fr ? 'cook' : 'meals') : 0, c = D.cook;
     DAYS.forEach(function (i) { n += App.mealsOn(App.addDays(first(), i)).length; });
-    return '<h1 class="serif">Meals</h1><small>' + (n ? n + (n === 1 ? ' recipe' : ' recipes') + ' in the next 7 days' : 'Nothing planned for the next 7 days') + '</small>' +
-      '<span class="m-age"' + (age ? '>Updated ' + (age < 90 ? age + ' min' : Math.round(age / 60) + ' h') + ' ago' : ' hidden>') + '</span>' +
+    var sub = fr ? c.suggestions.length + (c.suggestions.length === 1 ? ' recipe' : ' recipes') + ' from ' + c.stock + ' fridge items' + (c.soon ? ' · ' + c.soon + ' to use soon' : '')
+      : n ? n + (n === 1 ? ' recipe' : ' recipes') + ' in the next 7 days' : 'Nothing planned for the next 7 days';
+    return '<h1 class="serif">Meals</h1><small>' + sub + '</small>' +
+      '<span class="m-age"' + (age ? '>Updated ' + (age < 90 ? age + ' min' : Math.round(age / 60) + ' h') + ' ago' : ' hidden>') + '</span>' + tabs() +
       (D.meals.device ? '<div class="m-device">' + App.icon('jug', 24) + '<span><b>Thermomix ' + App.esc(D.meals.device) + '</b></span></div>' : '');
   }
   function strip() {
@@ -146,12 +157,66 @@
   }
   function paint() {
     paintHead();
+    var fr = V.tab === 'fridge';
+    V.el.querySelector('.mc-strip').hidden = fr;
+    if (fr) return paintCook();
     V.el.querySelector('.mc-strip').innerHTML = strip();
     paintMain();
+  }
+
+  // ---- From the fridge: best match large on the left, the next three as rows
+  function onList() {
+    var open = {};
+    D.groceries.forEach(function (g) { if (!g.done) open[g.name.toLowerCase()] = true; });
+    return open;
+  }
+  function toBuy(s) { var open = onList(); return s.miss.filter(function (n) { return !open[n.toLowerCase()]; }); }
+  function count(s) { return s.have.length + '/' + (s.have.length + s.miss.length); }
+  function soonTag(s, name) { return (s.soonIng || []).indexOf(name) > -1 ? ' <span class="mk-soon">use soon</span>' : ''; }
+  function bringBtn(s) {
+    var n = toBuy(s).length;
+    if (!s.miss.length) return '';
+    return '<span class="btn mk-bring" data-bring="' + App.esc(s.id) + '"' + (n ? '' : ' aria-disabled="true"') + '>' + (n ? 'Add ' + n + ' to Bring!' : 'On the shopping list') + '</span>';
+  }
+  function cookHero(s) {
+    var share = Math.round(100 * s.have.length / Math.max(1, s.have.length + s.miss.length));
+    return '<button class="mk-hero card" data-meal="' + App.esc(s.id) + '">' + pic(s.photo) + '<div class="mk-in">' +
+      '<h2 class="mc-t">' + App.esc(s.name) + '</h2><div class="mc-meta">' + (s.min ? '<b class="num">' + mins(s.min) + '</b>' : '') + '<span>' + App.esc(s.level || '') + '</span></div>' +
+      '<div class="mk-match"><b class="num">' + count(s) + '</b><span>in the fridge</span><i><b style="width:' + share + '%"></b></i></div>' +
+      '<ul class="mk-ing">' + s.have.map(function (n) { return '<li class="is-have">' + App.esc(n) + soonTag(s, n) + '</li>'; }).join('') +
+      s.miss.map(function (n) { return '<li class="is-miss">' + App.esc(n) + '</li>'; }).join('') + '</ul>' +
+      '<div class="mk-act"><span class="mc-more">Open recipe</span>' + bringBtn(s) + '</div></div></button>';
+  }
+  function cookRow(s) {
+    return '<button class="mk-row card" data-meal="' + App.esc(s.id) + '">' + App.mealThumb(s) + '<span class="mk-rt"><b>' + App.esc(s.name) + '</b>' +
+      '<small>' + (s.min ? mins(s.min) + ' · ' : '') + (s.miss.length ? 'missing ' + App.esc(s.miss.slice(0, 3).join(', ')) + (s.miss.length > 3 ? ' +' + (s.miss.length - 3) : '') : 'all in the fridge') + '</small>' +
+      (s.soon.length ? '<small class="mk-uses">uses ' + App.esc(s.soon.join(', ')) + '</small>' : '') + '</span>' +
+      '<span class="mk-n"><b class="num">' + count(s) + '</b><span>in fridge</span></span></button>';
+  }
+  function paintCook() {
+    var list = D.cook.suggestions, main = V.el.querySelector('.mc-main');
+    main.dataset.n = 'cook';
+    main.innerHTML = list.length ? '<div class="mk">' + cookHero(list[0]) + '<div class="mk-list">' + list.slice(1, 4).map(cookRow).join('') + '</div></div>'
+      : '<div class="m-empty serif"><span>' + (D.cook.stock ? 'No Cookidoo recipe matched the fridge.' : 'The fridge list is empty.') +
+        '<br><i>' + (D.cook.stock ? 'Change the filters on the phone page, cook.html.' : 'The next REWE receipt fills it.') + '</i></span></div>';
+  }
+  function toBring(id) {
+    var s = cookFind(id), add = s ? toBuy(s) : [];
+    if (!add.length) return;
+    add.forEach(function (n) {
+      var g = { id: D._gid(), name: n, note: '', cat: App.categorize ? App.categorize(n) : 'Other', qty: 1, store: 'grocer', done: false };
+      D.groceries.push(g);
+      if (App.shopSync) App.shopSync('add', g);
+    });
+    App.emit('data');
+    App.emit('shopping');
+    App.toast('Added <b>' + App.esc(add.join(', ')) + '</b> to Bring!', { icon: 'cart', ms: 4000 });
+    paintCook();
   }
   function today() { V.today = key(App.now()); V.day = V.today; }
 
   App.on('meals', function () { if (App.current === 'meals') paint(); });
+  App.on('cook', function () { if (App.current === 'meals' && V.el && V.tab === 'fridge') { paintHead(); paintCook(); } });
   App.on('minute', function () {
     if (App.current !== 'meals') return;
     if (key(App.now()) !== V.today) { today(); paint(); return; } // midnight: move on to the new day
@@ -164,7 +229,10 @@
         V.el = el;
         el.innerHTML = '<div class="m"><div class="m-head"></div><div class="mc-strip"></div><div class="mc-main"></div></div>';
         el.addEventListener('click', function (e) {
-          var t = e.target.closest('[data-day]');
+          var t = e.target.closest('[data-bring]');
+          if (t) { e.stopPropagation(); return toBring(t.dataset.bring); } // inside a card: don't open the sheet
+          if ((t = e.target.closest('[data-tab]'))) { V.tab = t.dataset.tab; V.head = ''; return paint(); }
+          t = e.target.closest('[data-day]');
           if (t) {
             V.day = t.dataset.day;
             App.$$('.mc-day', el).forEach(function (b) { b.classList.toggle('is-on', b === t); b.setAttribute('aria-pressed', b === t); });
