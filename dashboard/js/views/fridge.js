@@ -34,7 +34,7 @@ import { fridgeRows, sortRows, SORTS, SECTIONS } from '../../calc.js';
   }
   function byState(rows, state) { return rows.filter(function (r) { return r.state === state; }); }
   // Shown with Shopping's category names, so one product sits under one name on both lists
-  var NAME = { 'Fruit & veg': 'Produce', 'Meat & fish': 'Meat & Fish', 'Dairy & eggs': 'Dairy & Eggs', 'Bread': 'Bakery' };
+  var NAME = { 'Fruit & veg': 'Veg & Fruits', 'Meat & fish': 'Meat & Fish', 'Dairy & eggs': 'Dairy & Eggs', 'Bread': 'Bakery' };
   function secName(s) { return NAME[s] || s; }
 
   // Category rail: Use soon and Check these first (the reasons to open the fridge), then All and each section

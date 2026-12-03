@@ -1,4 +1,6 @@
 // Mock data for the prototype. Everything is relative to "today" so the demo always looks current.
+import { CATALOG } from '../calc.js';
+
 window.DATA = (function () {
   var base = new Date();
   base.setHours(0, 0, 0, 0);
@@ -124,39 +126,12 @@ window.DATA = (function () {
 
   // ---------------------------------------------------------------- shopping
   var catOrder = {
-    all: ['Produce', 'Bakery', 'Meat & Fish', 'Dairy & Eggs', 'Pantry', 'Frozen', 'Snacks', 'Drinks', 'Household']
+    all: ['Veg & Fruits', 'Bakery', 'Meat & Fish', 'Dairy & Eggs', 'Pantry', 'Frozen', 'Snacks', 'Drinks', 'Household']
   };
   var gid = 0;
   // No mock list: the Shopping view shows only what Bring! returns (empty until the first /api/shopping answer).
   var groceries = [];
-  var catalog = [
-    ['Apples', 'Produce'], ['Avocados', 'Produce'], ['Bananas', 'Produce'], ['Baby spinach', 'Produce'], ['Blueberries', 'Produce'],
-    ['Broccoli', 'Produce'], ['Carrots', 'Produce'], ['Cucumber', 'Produce'], ['Garlic', 'Produce'], ['Grapes', 'Produce'],
-    ['Lemons', 'Produce'], ['Limes', 'Produce'], ['Onions', 'Produce'], ['Potatoes', 'Produce'], ['Strawberries', 'Produce'],
-    ['Tomatoes', 'Produce'], ['Bread', 'Bakery'], ['Bagels', 'Bakery'], ['Croissants', 'Bakery'], ['Sourdough loaf', 'Bakery'],
-    ['Tortillas', 'Bakery'], ['Hamburger buns', 'Bakery'], ['Bacon', 'Meat & Fish'], ['Ham', 'Meat & Fish'], ['Chicken breasts', 'Meat & Fish'],
-    ['Chicken thighs', 'Meat & Fish'], ['Ground beef', 'Meat & Fish'], ['Salmon fillets', 'Meat & Fish'], ['Shrimp', 'Meat & Fish'],
-    ['Butter', 'Dairy & Eggs'], ['Cheddar', 'Dairy & Eggs'], ['Cream cheese', 'Dairy & Eggs'], ['Eggs', 'Dairy & Eggs'],
-    ['Greek yogurt', 'Dairy & Eggs'], ['Milk 2%', 'Dairy & Eggs'], ['Oat milk', 'Dairy & Eggs'], ['Parmesan', 'Dairy & Eggs'],
-    ['Black beans', 'Pantry'], ['Cereal', 'Pantry'], ['Coffee beans', 'Pantry'], ['Flour', 'Pantry'], ['Honey', 'Pantry'],
-    ['Maple syrup', 'Pantry'], ['Olive oil', 'Pantry'], ['Pasta sauce', 'Pantry'], ['Peanut butter', 'Pantry'], ['Rice', 'Pantry'],
-    ['Rigatoni', 'Pantry'], ['Spaghetti', 'Pantry'], ['Sugar', 'Pantry'], ['Tea', 'Pantry'], ['Frozen peas', 'Frozen'],
-    ['Frozen berries', 'Frozen'], ['Ice cream', 'Frozen'], ['Pizza', 'Frozen'], ['Waffles', 'Frozen'], ['Chips', 'Snacks'],
-    ['Crackers', 'Snacks'], ['Dark chocolate', 'Snacks'], ['Goldfish crackers', 'Snacks'], ['Granola bars', 'Snacks'],
-    ['Popcorn', 'Snacks'], ['Dish soap', 'Household'], ['Dishwasher pods', 'Household'], ['Garbage bags', 'Household'],
-    ['Laundry detergent', 'Household'], ['Paper towels', 'Household'], ['Toilet paper', 'Household'], ['Toothpaste', 'Household'],
-    // Bring! item ids are German catalog keys ("Milch", "Eier"), so the German names categorise too. Suggestions show
-    // them as well, and adding one writes the key Bring! knows (its own icon and section in the phone app).
-    ['Äpfel', 'Produce'], ['Bananen', 'Produce'], ['Birnen', 'Produce'], ['Zitronen', 'Produce'], ['Limetten', 'Produce'], ['Orangen', 'Produce'], ['Trauben', 'Produce'], ['Erdbeeren', 'Produce'], ['Heidelbeeren', 'Produce'], ['Himbeeren', 'Produce'], ['Avocado', 'Produce'], ['Tomaten', 'Produce'], ['Gurke', 'Produce'], ['Paprika', 'Produce'], ['Zwiebeln', 'Produce'], ['Knoblauch', 'Produce'], ['Kartoffeln', 'Produce'], ['Süßkartoffeln', 'Produce'], ['Karotten', 'Produce'], ['Möhren', 'Produce'], ['Brokkoli', 'Produce'], ['Blumenkohl', 'Produce'], ['Zucchini', 'Produce'], ['Aubergine', 'Produce'], ['Spinat', 'Produce'], ['Salat', 'Produce'], ['Rucola', 'Produce'], ['Champignons', 'Produce'], ['Pilze', 'Produce'], ['Ingwer', 'Produce'], ['Lauch', 'Produce'], ['Sellerie', 'Produce'], ['Frühlingszwiebeln', 'Produce'], ['Basilikum', 'Produce'], ['Petersilie', 'Produce'], ['Koriander', 'Produce'], ['Schnittlauch', 'Produce'], ['Kräuter', 'Produce'], ['Obst', 'Produce'], ['Gemüse', 'Produce'],
-    ['Brot', 'Bakery'], ['Brötchen', 'Bakery'], ['Toast', 'Bakery'], ['Toastbrot', 'Bakery'], ['Vollkornbrot', 'Bakery'], ['Croissants', 'Bakery'], ['Baguette', 'Bakery'], ['Brezeln', 'Bakery'], ['Laugenbrezel', 'Bakery'], ['Wraps', 'Bakery'], ['Tortillas', 'Bakery'],
-    ['Hähnchen', 'Meat & Fish'], ['Hähnchenbrust', 'Meat & Fish'], ['Hähnchenschenkel', 'Meat & Fish'], ['Hackfleisch', 'Meat & Fish'], ['Rinderhack', 'Meat & Fish'], ['Schinken', 'Meat & Fish'], ['Salami', 'Meat & Fish'], ['Wurst', 'Meat & Fish'], ['Würstchen', 'Meat & Fish'], ['Speck', 'Meat & Fish'], ['Aufschnitt', 'Meat & Fish'], ['Lachs', 'Meat & Fish'], ['Fisch', 'Meat & Fish'], ['Thunfisch', 'Meat & Fish'], ['Garnelen', 'Meat & Fish'],
-    ['Milch', 'Dairy & Eggs'], ['Hafermilch', 'Dairy & Eggs'], ['Eier', 'Dairy & Eggs'], ['Butter', 'Dairy & Eggs'], ['Käse', 'Dairy & Eggs'], ['Gouda', 'Dairy & Eggs'], ['Emmentaler', 'Dairy & Eggs'], ['Mozzarella', 'Dairy & Eggs'], ['Feta', 'Dairy & Eggs'], ['Parmesan', 'Dairy & Eggs'], ['Joghurt', 'Dairy & Eggs'], ['Quark', 'Dairy & Eggs'], ['Sahne', 'Dairy & Eggs'], ['Schmand', 'Dairy & Eggs'], ['Frischkäse', 'Dairy & Eggs'], ['Skyr', 'Dairy & Eggs'], ['Ricotta', 'Dairy & Eggs'],
-    ['Nudeln', 'Pantry'], ['Spaghetti', 'Pantry'], ['Penne', 'Pantry'], ['Reis', 'Pantry'], ['Basmatireis', 'Pantry'], ['Mehl', 'Pantry'], ['Zucker', 'Pantry'], ['Salz', 'Pantry'], ['Pfeffer', 'Pantry'], ['Öl', 'Pantry'], ['Olivenöl', 'Pantry'], ['Essig', 'Pantry'], ['Kaffee', 'Pantry'], ['Kaffeebohnen', 'Pantry'], ['Tee', 'Pantry'], ['Müsli', 'Pantry'], ['Haferflocken', 'Pantry'], ['Honig', 'Pantry'], ['Marmelade', 'Pantry'], ['Nutella', 'Pantry'], ['Tomatenmark', 'Pantry'], ['Passata', 'Pantry'], ['Dosentomaten', 'Pantry'], ['Linsen', 'Pantry'], ['Kichererbsen', 'Pantry'], ['Bohnen', 'Pantry'], ['Brühe', 'Pantry'], ['Senf', 'Pantry'], ['Ketchup', 'Pantry'], ['Mayonnaise', 'Pantry'], ['Gewürze', 'Pantry'], ['Backpulver', 'Pantry'], ['Hefe', 'Pantry'], ['Tofu', 'Pantry'],
-    ['Tiefkühlpizza', 'Frozen'], ['Pommes', 'Frozen'], ['Fischstäbchen', 'Frozen'], ['Speiseeis', 'Frozen'], ['Eis', 'Frozen'], ['TK-Erbsen', 'Frozen'], ['TK-Gemüse', 'Frozen'], ['TK-Beeren', 'Frozen'],
-    ['Chips', 'Snacks'], ['Schokolade', 'Snacks'], ['Kekse', 'Snacks'], ['Nüsse', 'Snacks'], ['Gummibärchen', 'Snacks'], ['Cracker', 'Snacks'], ['Salzstangen', 'Snacks'],
-    ['Wasser', 'Drinks'], ['Mineralwasser', 'Drinks'], ['Saft', 'Drinks'], ['Apfelsaft', 'Drinks'], ['Orangensaft', 'Drinks'], ['Bier', 'Drinks'], ['Wein', 'Drinks'], ['Cola', 'Drinks'], ['Limonade', 'Drinks'],
-    ['Spülmittel', 'Household'], ['Spülmaschinentabs', 'Household'], ['Müllbeutel', 'Household'], ['Küchenrolle', 'Household'], ['Toilettenpapier', 'Household'], ['Waschmittel', 'Household'], ['Weichspüler', 'Household'], ['Zahnpasta', 'Household'], ['Zahnbürste', 'Household'], ['Shampoo', 'Household'], ['Duschgel', 'Household'], ['Seife', 'Household'], ['Taschentücher', 'Household'], ['Alufolie', 'Household'], ['Frischhaltefolie', 'Household'], ['Backpapier', 'Household'], ['Schwämme', 'Household'], ['Batterien', 'Household']
-  ];
+  var catalog = CATALOG; // calc.js: shared with the Fridge and the Worker
   // Fridge: invented REWE-shaped lines, one per purchase, dated from today. /api/fridge replaces them; here for npm run dev.
   var fridge = [
     ['BROCCOLI BIO', 1, 1.79, -2], ['BANANE', 1, 1.49, -1], ['KAROTTE BIO', 2, 3.18, -1], ['EIER M', 1, 3.29, -1],

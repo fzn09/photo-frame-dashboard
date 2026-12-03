@@ -90,6 +90,8 @@ const FOODS = [
   [/^NUTELLA/, PANTRY, null, 'Nutella'], [/BROTAUFSTRICH/, PANTRY, null, 'Brotaufstrich'],
   [/BUENO|JELLY|MALTESERS|MELODY POP|PRETZEL|SNACK/, SNACK, null],
   // Keyword rows for products not listed above. Order matters: GARNELEN CHIPS before GARNELEN, ROESTZWIEBELN before ZWIEBEL.
+  [/\bTK\b/, 'Frozen', null], [/EIERSALAT/, DAIRY, 5], [/\bPUD\b|PUDDING|GRIESS|MINUSL/, DAIRY, 14],
+  [/^KN\b|^CROUTIN/, PANTRY, null],
   [/MINERALWASSER|HAFERDRINK/, 'Drinks', null],
   [/ZEWA|TOILETTENPAPIER|K(UE|Ü)CHENT(UE|Ü)CHER/, 'Household', null],
   [/GARNELEN CHIPS|CRUNCHIPS|GEBAECKSTANGEN|KEKSE|SPEKULATIUS|MADS FRUITS/, SNACK, null],
@@ -103,13 +105,77 @@ const FOODS = [
 ];
 const title = s => s.toLowerCase().replace(/(^|[\s.-])(\S)/g, (m, a, b) => a + b.toUpperCase());
 
+// ---- Shopping categories, shared: Shopping files Bring! names with it, and the Fridge falls back to it when FOODS
+// has no receipt pattern. [name, category]; English and Bring!'s German catalog keys.
+export const CATALOG = [
+  ['Apples', 'Veg & Fruits'], ['Avocados', 'Veg & Fruits'], ['Bananas', 'Veg & Fruits'], ['Baby spinach', 'Veg & Fruits'], ['Blueberries', 'Veg & Fruits'],
+  ['Broccoli', 'Veg & Fruits'], ['Carrots', 'Veg & Fruits'], ['Cucumber', 'Veg & Fruits'], ['Garlic', 'Veg & Fruits'], ['Grapes', 'Veg & Fruits'],
+  ['Lemons', 'Veg & Fruits'], ['Limes', 'Veg & Fruits'], ['Onions', 'Veg & Fruits'], ['Potatoes', 'Veg & Fruits'], ['Strawberries', 'Veg & Fruits'],
+  ['Tomatoes', 'Veg & Fruits'], ['Bread', 'Bakery'], ['Bagels', 'Bakery'], ['Croissants', 'Bakery'], ['Sourdough loaf', 'Bakery'],
+  ['Tortillas', 'Bakery'], ['Hamburger buns', 'Bakery'], ['Bacon', 'Meat & Fish'], ['Ham', 'Meat & Fish'], ['Chicken breasts', 'Meat & Fish'],
+  ['Chicken thighs', 'Meat & Fish'], ['Ground beef', 'Meat & Fish'], ['Salmon fillets', 'Meat & Fish'], ['Shrimp', 'Meat & Fish'],
+  ['Butter', 'Dairy & Eggs'], ['Cheddar', 'Dairy & Eggs'], ['Cream cheese', 'Dairy & Eggs'], ['Eggs', 'Dairy & Eggs'],
+  ['Greek yogurt', 'Dairy & Eggs'], ['Milk 2%', 'Dairy & Eggs'], ['Oat milk', 'Dairy & Eggs'], ['Parmesan', 'Dairy & Eggs'],
+  ['Black beans', 'Pantry'], ['Cereal', 'Pantry'], ['Coffee beans', 'Pantry'], ['Flour', 'Pantry'], ['Honey', 'Pantry'],
+  ['Maple syrup', 'Pantry'], ['Olive oil', 'Pantry'], ['Pasta sauce', 'Pantry'], ['Peanut butter', 'Pantry'], ['Rice', 'Pantry'],
+  ['Rigatoni', 'Pantry'], ['Spaghetti', 'Pantry'], ['Sugar', 'Pantry'], ['Tea', 'Pantry'], ['Frozen peas', 'Frozen'],
+  ['Frozen berries', 'Frozen'], ['Ice cream', 'Frozen'], ['Pizza', 'Frozen'], ['Waffles', 'Frozen'], ['Chips', 'Snacks'],
+  ['Crackers', 'Snacks'], ['Dark chocolate', 'Snacks'], ['Goldfish crackers', 'Snacks'], ['Granola bars', 'Snacks'],
+  ['Popcorn', 'Snacks'], ['Dish soap', 'Household'], ['Dishwasher pods', 'Household'], ['Garbage bags', 'Household'],
+  ['Laundry detergent', 'Household'], ['Paper towels', 'Household'], ['Toilet paper', 'Household'], ['Toothpaste', 'Household'],
+  // Bring! item ids are German catalog keys ("Milch", "Eier"), so the German names categorise too. Suggestions show
+  // them as well, and adding one writes the key Bring! knows (its own icon and section in the phone app).
+  ['Äpfel', 'Veg & Fruits'], ['Bananen', 'Veg & Fruits'], ['Birnen', 'Veg & Fruits'], ['Zitronen', 'Veg & Fruits'], ['Limetten', 'Veg & Fruits'], ['Orangen', 'Veg & Fruits'], ['Trauben', 'Veg & Fruits'], ['Erdbeeren', 'Veg & Fruits'], ['Heidelbeeren', 'Veg & Fruits'], ['Himbeeren', 'Veg & Fruits'], ['Avocado', 'Veg & Fruits'], ['Tomaten', 'Veg & Fruits'], ['Gurke', 'Veg & Fruits'], ['Paprika', 'Veg & Fruits'], ['Zwiebeln', 'Veg & Fruits'], ['Knoblauch', 'Veg & Fruits'], ['Kartoffeln', 'Veg & Fruits'], ['Süßkartoffeln', 'Veg & Fruits'], ['Karotten', 'Veg & Fruits'], ['Möhren', 'Veg & Fruits'], ['Brokkoli', 'Veg & Fruits'], ['Blumenkohl', 'Veg & Fruits'], ['Zucchini', 'Veg & Fruits'], ['Aubergine', 'Veg & Fruits'], ['Spinat', 'Veg & Fruits'], ['Salat', 'Veg & Fruits'], ['Rucola', 'Veg & Fruits'], ['Champignons', 'Veg & Fruits'], ['Pilze', 'Veg & Fruits'], ['Ingwer', 'Veg & Fruits'], ['Lauch', 'Veg & Fruits'], ['Sellerie', 'Veg & Fruits'], ['Frühlingszwiebeln', 'Veg & Fruits'], ['Basilikum', 'Veg & Fruits'], ['Petersilie', 'Veg & Fruits'], ['Koriander', 'Veg & Fruits'], ['Schnittlauch', 'Veg & Fruits'], ['Kräuter', 'Veg & Fruits'], ['Obst', 'Veg & Fruits'], ['Gemüse', 'Veg & Fruits'],
+  ['Brot', 'Bakery'], ['Brötchen', 'Bakery'], ['Toast', 'Bakery'], ['Toastbrot', 'Bakery'], ['Vollkornbrot', 'Bakery'], ['Croissants', 'Bakery'], ['Baguette', 'Bakery'], ['Brezeln', 'Bakery'], ['Laugenbrezel', 'Bakery'], ['Wraps', 'Bakery'], ['Tortillas', 'Bakery'],
+  ['Hähnchen', 'Meat & Fish'], ['Hähnchenbrust', 'Meat & Fish'], ['Hähnchenschenkel', 'Meat & Fish'], ['Hackfleisch', 'Meat & Fish'], ['Rinderhack', 'Meat & Fish'], ['Schinken', 'Meat & Fish'], ['Salami', 'Meat & Fish'], ['Wurst', 'Meat & Fish'], ['Würstchen', 'Meat & Fish'], ['Speck', 'Meat & Fish'], ['Aufschnitt', 'Meat & Fish'], ['Lachs', 'Meat & Fish'], ['Fisch', 'Meat & Fish'], ['Thunfisch', 'Meat & Fish'], ['Garnelen', 'Meat & Fish'],
+  ['Milch', 'Dairy & Eggs'], ['Hafermilch', 'Dairy & Eggs'], ['Eier', 'Dairy & Eggs'], ['Butter', 'Dairy & Eggs'], ['Käse', 'Dairy & Eggs'], ['Gouda', 'Dairy & Eggs'], ['Emmentaler', 'Dairy & Eggs'], ['Mozzarella', 'Dairy & Eggs'], ['Feta', 'Dairy & Eggs'], ['Parmesan', 'Dairy & Eggs'], ['Joghurt', 'Dairy & Eggs'], ['Quark', 'Dairy & Eggs'], ['Sahne', 'Dairy & Eggs'], ['Schmand', 'Dairy & Eggs'], ['Frischkäse', 'Dairy & Eggs'], ['Skyr', 'Dairy & Eggs'], ['Ricotta', 'Dairy & Eggs'],
+  ['Nudeln', 'Pantry'], ['Spaghetti', 'Pantry'], ['Penne', 'Pantry'], ['Reis', 'Pantry'], ['Basmatireis', 'Pantry'], ['Mehl', 'Pantry'], ['Zucker', 'Pantry'], ['Salz', 'Pantry'], ['Pfeffer', 'Pantry'], ['Öl', 'Pantry'], ['Olivenöl', 'Pantry'], ['Essig', 'Pantry'], ['Kaffee', 'Pantry'], ['Kaffeebohnen', 'Pantry'], ['Tee', 'Pantry'], ['Müsli', 'Pantry'], ['Haferflocken', 'Pantry'], ['Honig', 'Pantry'], ['Marmelade', 'Pantry'], ['Nutella', 'Pantry'], ['Tomatenmark', 'Pantry'], ['Passata', 'Pantry'], ['Dosentomaten', 'Pantry'], ['Linsen', 'Pantry'], ['Kichererbsen', 'Pantry'], ['Bohnen', 'Pantry'], ['Brühe', 'Pantry'], ['Senf', 'Pantry'], ['Ketchup', 'Pantry'], ['Mayonnaise', 'Pantry'], ['Gewürze', 'Pantry'], ['Backpulver', 'Pantry'], ['Hefe', 'Pantry'], ['Tofu', 'Pantry'],
+  ['Tiefkühlpizza', 'Frozen'], ['Pommes', 'Frozen'], ['Fischstäbchen', 'Frozen'], ['Speiseeis', 'Frozen'], ['Eis', 'Frozen'], ['TK-Erbsen', 'Frozen'], ['TK-Gemüse', 'Frozen'], ['TK-Beeren', 'Frozen'],
+  ['Chips', 'Snacks'], ['Schokolade', 'Snacks'], ['Kekse', 'Snacks'], ['Nüsse', 'Snacks'], ['Gummibärchen', 'Snacks'], ['Cracker', 'Snacks'], ['Salzstangen', 'Snacks'],
+  ['Wasser', 'Drinks'], ['Mineralwasser', 'Drinks'], ['Saft', 'Drinks'], ['Apfelsaft', 'Drinks'], ['Orangensaft', 'Drinks'], ['Bier', 'Drinks'], ['Wein', 'Drinks'], ['Cola', 'Drinks'], ['Limonade', 'Drinks'],
+  ['Spülmittel', 'Household'], ['Spülmaschinentabs', 'Household'], ['Müllbeutel', 'Household'], ['Küchenrolle', 'Household'], ['Toilettenpapier', 'Household'], ['Waschmittel', 'Household'], ['Weichspüler', 'Household'], ['Zahnpasta', 'Household'], ['Zahnbürste', 'Household'], ['Shampoo', 'Household'], ['Duschgel', 'Household'], ['Seife', 'Household'], ['Taschentücher', 'Household'], ['Alufolie', 'Household'], ['Frischhaltefolie', 'Household'], ['Backpapier', 'Household'], ['Schwämme', 'Household'], ['Batterien', 'Household'],
+  // Gaps seen in real receipts and lists (Dec 2026). Receipts truncate and drop umlauts; categorize() copes with both.
+  ['Porree', 'Veg & Fruits'], ['Lauch', 'Veg & Fruits'], ['Petersilie', 'Veg & Fruits'], ['Koriander', 'Veg & Fruits'], ['Ananas', 'Veg & Fruits'],
+  ['Rote Bete', 'Veg & Fruits'], ['Schalotten', 'Veg & Fruits'], ['Ingwer', 'Veg & Fruits'],
+  ['Brustfilet', 'Meat & Fish'], ['Steak', 'Meat & Fish'],
+  ['Camembert', 'Dairy & Eggs'], ['Geramont', 'Dairy & Eggs'], ['Pudding', 'Dairy & Eggs'],
+  ['Gnocchi', 'Pantry'], ['Pesto', 'Pantry'], ['Sauce', 'Pantry'], ['Knorr', 'Pantry'], ['Noodles', 'Pantry'], ['Algen', 'Pantry'], ['Seaweed', 'Pantry'], ['Sesam', 'Pantry'], ['Sesame', 'Pantry'],
+  ['Gyoza', 'Frozen'], ['Cremissimo', 'Frozen'],
+  ['Choc', 'Snacks'], ['Twix', 'Snacks'], ['M&Ms', 'Snacks'], ['Lays', 'Snacks'], ['Chesters', 'Snacks'], ['Tuc', 'Snacks'], ['Napolitaner', 'Snacks'], ['Nuss', 'Snacks'], ['Kerupuk', 'Snacks'],
+  ['Ziplock', 'Household'], ['Gefrierbeutel', 'Household'], ['Taschenlampe', 'Household'], ['Shower cap', 'Household'], ['Duschhaube', 'Household'], ['Jepitan', 'Household']
+];
+// Receipts spell umlauts out (BROETCHEN) and use dots and dashes as spaces (KOCH-SAHNE, KR. PETERSILIE)
+const norm = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+const CAT = CATALOG.map(([name, cat]) => [norm(name), cat]);
+// Name -> category, or 'Other'. In order:
+// 1. exact name;
+// 2. the longest catalog name inside it: German puts the noun last, so "Basmatireis" is Pantry via "reis", not Frozen
+//    via "eis"; names under 3 letters never match inside a word;
+// 3. a word of it is a cut-off catalog name, at most 2 letters short: receipts write ZITRONE, ERDBEERE for Zitronen,
+//    Erdbeeren. The limit keeps "Baby spoon" out of Babyspinat. No looser guess: Other is honest, a wrong shelf isn't.
+export function categorize(name) {
+  const n = norm(name), words = n.split(' ');
+  const hit = CAT.find(c => c[0] === n) ||
+    CAT.filter(c => c[0].length > 2 && (n.includes(c[0]) || c[0].split(' ').includes(n)))
+      .sort((a, b) => b[0].length - a[0].length)[0] ||
+    CAT.filter(c => words.some(w => w.length > 3 && c[0].startsWith(w) && c[0].length - w.length <= 2))
+      .sort((a, b) => a[0].length - b[0].length)[0];
+  return hit ? hit[1] : 'Other';
+}
+// Shopping's names back to the Fridge's section names (/api/fridge keeps those for the TV app), and a shelf-life
+// guess for fallback items so fresh food still gets a "use soon" tag. ponytail: one number per section, a FOODS row when it's off.
+const TO_SECTION = { 'Veg & Fruits': VEG, 'Meat & Fish': MEAT, 'Dairy & Eggs': DAIRY, Bakery: 'Bread' };
+const GUESS_DAYS = { [VEG]: 7, [MEAT]: 2, [DAIRY]: 10, Bread: 4 };
+
 // Receipt name -> { label, section, days (estimated shelf life from the purchase date, null = keeps) }.
 // The Worker adds these fields to /api/fridge items, so the webOS TV app needs no copy of FOODS.
 export function shelf(name) {
   // Phone-upload OCR lines carry the pack size and price: "DE CECCO MAFALDINE 500G 1 B 2,69". Drop that tail.
-  name = name.replace(/\s+(\d+[.,]?\d*\s?(G|KG|ML|L)|\d+X\d)\b.*$/i, '').trim();
+  name = name.replace(/\s+(\d+[.,]?\d*\s?(G|KG|ML|L)|\d+X\d+)\b.*$/i, '').trim();
   const f = FOODS.find(x => x[0].test(name));
-  return { label: f && f[3] || title(name), section: f ? f[1] : 'Other', days: f ? f[2] : null };
+  if (f) return { label: f[3] || title(name), section: f[1], days: f[2] };
+  const cat = categorize(name), section = TO_SECTION[cat] || cat;
+  return { label: title(name), section, days: GUESS_DAYS[section] ?? null };
 }
 
 // Receipt line + today -> { label, section, age (days since bought), left (estimated days to use, null = keeps) }

@@ -1,6 +1,6 @@
 // Run: node test/calc.test.mjs   (from dashboard/). Throws on the first failed assertion.
 import assert from 'node:assert/strict';
-import { CALC0, press, fmt, convert, fridgeItem, fridgeRows, shelf, restockRows, sortRows } from '../calc.js';
+import { CALC0, press, fmt, convert, fridgeItem, fridgeRows, shelf, restockRows, sortRows, categorize } from '../calc.js';
 
 const run = keys => keys.split(' ').reduce(press, CALC0).display;
 
@@ -78,3 +78,17 @@ const re = restockRows([
 ], new Date(2026, 10, 6));
 assert.deepEqual(re.map(r => r.label + ':' + r.kind), ['Broccoli:used', 'Mango:used', 'Basilikum:past']);
 console.log('restock ok');
+
+// Shared word list: Fridge falls back to Shopping's categories when FOODS has no receipt pattern
+assert.deepEqual(shelf('ZITRONE'), { label: 'Zitrone', section: 'Fruit & veg', days: 7 }, 'cut-off plural (Zitronen) + guessed shelf life');
+assert.equal(sec('TOASTBROETCHEN'), 'Bread', 'umlauts spelled out');
+assert.equal(sec('KOCH-SAHNE 15%'), 'Dairy & eggs', 'dash as space');
+assert.equal(sec('EIERSALAT'), 'Dairy & eggs', 'not Fruit & veg via SALAT');
+assert.equal(sec('BIO TK HEIDELBEE'), 'Frozen');
+assert.equal(sec('ZEWA WISCH & WEG KUECHENTUECHER SPARBLATT 4X74 BLATT 1 A 2,99'), 'Household');
+assert.equal(shelf('ZEWA WISCH & WEG KUECHENTUECHER SPARBLATT 4X74 BLATT 1 A 2,99').label, 'Zewa Wisch & Weg Kuechentuecher Sparblatt', 'pack size like 4X74 is stripped');
+assert.equal(shelf('XYZ UNBEKANNT').days, null, 'Other: no guess');
+assert.equal(categorize('Baby spoon'), 'Other', 'no loose guess (was Produce via Baby spinach)');
+assert.equal(categorize('Orange'), 'Veg & Fruits', 'shortest cut-off match: Orangen, not Orangensaft');
+assert.equal(categorize('Basmatireis'), 'Pantry', 'longest inside match: reis, not eis');
+assert.equal(categorize('Oat milk'), 'Dairy & Eggs');

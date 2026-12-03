@@ -1,6 +1,6 @@
 // Shopping: category rail (left) filters a three-column list (right). Quick-add lives in a sheet behind "Add item":
 // restock cards from the fridge, else the usuals. Ticked items move into a collapsed "In the cart" group.
-import { restockRows } from '../../calc.js';
+import { restockRows, categorize } from '../../calc.js';
 
 
 (function () {
@@ -15,19 +15,7 @@ import { restockRows } from '../../calc.js';
   // Bring! write-through (no-op in a bare build where fetch.js hasn't defined it)
   function sync(op, g) { if (App.shopSync) App.shopSync(op, g); }
 
-  App.categorize = function (name) { return categorize(name); };
-  // German compounds carry the noun at the end ("Babyspinat", "Basmatireis"), so the longest catalog name inside the item
-  // wins: "Basmatireis" is Pantry via "Reis", not Frozen via "Eis". Names under 3 letters never match inside a word.
-  function categorize(name) {
-    var n = name.toLowerCase();
-    // inside the item ("babyspinat" holds "spinat"), or the item is a whole word of the name ("milk" in "Oat milk")
-    var part = D.catalog.filter(function (c) { var a = c[0].toLowerCase(); return a.length > 2 && (n.indexOf(a) > -1 || a.split(/[\s-]+/).indexOf(n) > -1); })
-      .sort(function (x, y) { return y[0].length - x[0].length; });
-    var hit = D.catalog.filter(function (c) { return c[0].toLowerCase() === n; })[0] ||
-      part[0] ||
-      D.catalog.filter(function (c) { return n.split(/\s+/).some(function (w) { return w.length > 3 && c[0].toLowerCase().indexOf(w) > -1; }); })[0];
-    return hit ? hit[1] : 'Other';
-  }
+  App.categorize = categorize; // calc.js: one word list for Shopping and the Fridge
   function find(name, isDone) {
     return D.groceries.filter(function (g) { return !!g.done === isDone && g.name.toLowerCase() === name.toLowerCase(); })[0];
   }
